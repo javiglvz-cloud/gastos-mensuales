@@ -439,6 +439,17 @@
                     </div>
                 </div>
 
+                <!-- Aviso Compacto Movimientos Pendientes de Importe -->
+                <div id="pending-summary-card" class="hidden rounded-3xl bg-amber-500/10 border border-amber-500/30 p-3.5 shadow-2xs flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">⏳ Pendientes de importe</p>
+                        <p id="pending-summary-text" class="text-xs font-bold theme-text mt-0.5">Tienes movimientos previstos sin importe este mes</p>
+                    </div>
+                    <button id="btn-view-pending" type="button" class="touch-target px-3 py-2 rounded-2xl bg-amber-500 text-white text-xs font-extrabold shrink-0 shadow-2xs">
+                        Ver
+                    </button>
+                </div>
+
                 <!-- Acceso Rápido Comparativa Intermensual -->
                 <div class="rounded-3xl theme-surface border p-4 shadow-2xs flex items-center justify-between gap-3">
                     <div class="min-w-0">
@@ -501,16 +512,20 @@
                             <option value="Hijos / Educación">🎒 Hijos / Educación</option>
                             <option value="Impuestos y Seguros">🛡️ Impuestos y Seguros</option>
                             <option value="Ocio">🎉 Ocio</option>
-                            <option value="Ahorro">🐷 Ahorro</option>
+                            <option value="Ahorro">🪙 Ahorro</option>
                             <option value="Otros">📦 Otros</option>
                         </select>
                         <select id="filter-type" class="touch-target px-3 py-2.5 rounded-2xl theme-input font-semibold outline-none">
                             <option value="all">Todos</option>
                             <option value="expense">Solo Gastos</option>
                             <option value="income">Solo Ingresos</option>
+                            <option value="pending">⏳ Pendientes (€)</option>
                             <option value="invoice">Con Factura</option>
                         </select>
                     </div>
+                    <button id="btn-clone-prev-month" type="button" class="touch-target w-full py-2.5 px-3 rounded-2xl theme-accent-soft border text-xs font-extrabold flex items-center justify-center gap-1.5">
+                        <span>📋 Copiar del mes anterior sin importe</span>
+                    </button>
                 </div>
 
                 <div class="flex items-center justify-between px-1">
@@ -767,8 +782,8 @@
                 <!-- Importe y Fecha -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs font-bold theme-subtext mb-1">Importe (€)</label>
-                        <input id="tx-amount" type="text" inputmode="decimal" required placeholder="0,00" class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-black text-lg outline-none">
+                        <label class="block text-xs font-bold theme-subtext mb-1">Importe (€) <span class="font-normal theme-muted">(opcional)</span></label>
+                        <input id="tx-amount" type="text" inputmode="decimal" placeholder="Vacío = pendiente" class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-black text-base outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold theme-subtext mb-1">Fecha</label>
@@ -791,7 +806,7 @@
                         <option value="Hijos / Educación">🎒 Hijos / Educación</option>
                         <option value="Impuestos y Seguros">🛡️ Impuestos y Seguros</option>
                         <option value="Ocio">🎉 Ocio</option>
-                        <option value="Ahorro">🐷 Ahorro</option>
+                        <option value="Ahorro">🪙 Ahorro</option>
                         <option value="Otros">📦 Otros</option>
                     </select>
                 </div>
@@ -845,19 +860,42 @@
         </div>
     </div>
 
-    <!-- ================= MODAL VISOR DE FACTURA ADJUNTA ================= -->
-    <div id="modal-viewer" class="hidden bottom-sheet-backdrop">
-        <div class="bottom-sheet-panel">
-            <div class="w-10 h-1.5 rounded-full bg-slate-400/50 mx-auto mt-2.5 mb-1 shrink-0"></div>
-            <div class="px-4 py-3 border-b theme-border flex items-center justify-between gap-2">
+    <!-- ================= MODAL VISOR DE FACTURA (PDF / IMAGEN) ================= -->
+    <div id="modal-viewer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3">
+        <div class="theme-surface border w-full max-w-[460px] rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90dvh]">
+            <div class="px-4 py-3 border-b theme-border flex items-center justify-between gap-2 shrink-0">
                 <h3 id="viewer-title" class="text-sm font-extrabold theme-text truncate">Factura adjunta</h3>
-                <div class="flex items-center gap-2 shrink-0">
-                    <a id="viewer-download" href="#" download="factura" class="touch-target px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center">Descargar</a>
-                    <button id="btn-close-viewer" type="button" class="touch-target w-10 h-10 rounded-full theme-elevated font-bold theme-text">✕</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a id="viewer-download" href="#" download="factura" class="touch-target px-3 py-1.5 rounded-xl theme-accent-soft border text-xs font-extrabold flex items-center">
+                        Descargar
+                    </a>
+                    <button id="btn-close-viewer" type="button" class="touch-target w-10 h-10 rounded-full theme-elevated theme-text font-bold flex items-center justify-center">
+                        ✕
+                    </button>
                 </div>
             </div>
-            <div id="viewer-body" class="p-4 flex-1 overflow-auto flex items-center justify-center theme-elevated min-h-[300px]"></div>
+            <div id="viewer-body" class="p-3 overflow-auto flex items-center justify-center bg-slate-900/20 flex-1"></div>
         </div>
+    </div>
+
+    <!-- ================= MODAL RÁPIDO: PONER IMPORTE A PENDIENTE ================= -->
+    <div id="modal-quick-amount" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <form id="form-quick-amount" class="theme-surface border w-full max-w-[360px] rounded-3xl p-5 shadow-2xl space-y-4">
+            <div>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-extrabold">⏳ Completar importe</span>
+                <h3 id="qa-concept" class="text-base font-extrabold theme-text mt-1 truncate">Recibo pendiente</h3>
+                <p id="qa-meta" class="text-xs theme-subtext mt-0.5">Introduce el importe final en euros</p>
+            </div>
+            <input type="hidden" id="qa-tx-id">
+            <div>
+                <label class="block text-xs font-bold theme-subtext mb-1">Importe (€)</label>
+                <input id="qa-amount-input" type="text" inputmode="decimal" required placeholder="0,00" class="touch-target w-full px-4 py-3.5 rounded-2xl theme-input font-black text-2xl text-center outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="btn-qa-cancel" type="button" class="touch-target py-3 rounded-2xl theme-elevated border theme-text text-sm font-bold">Cancelar</button>
+                <button type="submit" class="touch-target py-3 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">Guardar €</button>
+            </div>
+        </form>
     </div>
 
     <!-- ================= MODAL CONFIRMACIÓN SEGURA ================= -->
@@ -880,6 +918,16 @@
         const apiKey = "";
         const GEMINI_MODEL = "gemini-3-flash-preview";
 
+        // Icono SVG limpio de hucha cilíndrica / tarro de ahorro con ranura y moneda cayendo
+        const SAVINGS_JAR_SVG = `<svg class="w-5 h-5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="4.2" r="2.2" fill="#fbbf24" stroke="#d97706" stroke-width="1.6"/>
+            <path d="M8.5 8.5h7"/>
+            <rect x="6.5" y="8.5" width="11" height="12" rx="3" fill="#14b8a6" fill-opacity="0.16"/>
+            <path d="M10.2 11.2h3.6" stroke-width="2.3"/>
+            <path d="M12 13.6v4.2"/>
+            <path d="M10.4 15.6h3.2"/>
+        </svg>`;
+
         const CATEGORIES = {
             "Vivienda":            { icon: "🏠", color: "#10b981" },
             "Alimentación":        { icon: "🛒", color: "#0ea5e9" },
@@ -888,7 +936,7 @@
             "Hijos / Educación":   { icon: "🎒", color: "#8b5cf6" },
             "Impuestos y Seguros": { icon: "🛡️", color: "#d97706" },
             "Ocio":                { icon: "🎉", color: "#ec4899" },
-            "Ahorro":              { icon: "🐷", color: "#14b8a6" },
+            "Ahorro":              { icon: SAVINGS_JAR_SVG, color: "#14b8a6" },
             "Otros":               { icon: "📦", color: "#64748b" }
         };
 
@@ -1267,6 +1315,18 @@
             bar.style.width = Math.min(100, Math.max(0, pct)) + "%";
             bar.className = "h-full rounded-full transition-all duration-500 " + (pct > 90 ? "bg-rose-300" : pct > 75 ? "bg-amber-300" : "bg-emerald-300");
 
+            // Aviso de movimientos pendientes de importe en el mes y cuenta activos
+            const pendingCount = list.filter(t => Boolean(t.pending)).length;
+            const pendingCard = document.getElementById("pending-summary-card");
+            if (pendingCount > 0) {
+                pendingCard.classList.remove("hidden");
+                document.getElementById("pending-summary-text").textContent = pendingCount === 1
+                    ? "1 movimiento previsto sin importe todavía"
+                    : `${pendingCount} movimientos previstos sin importe todavía`;
+            } else {
+                pendingCard.classList.add("hidden");
+            }
+
             renderDonut(list, expense);
             renderQuickDiff();
             renderRecent(list);
@@ -1363,16 +1423,28 @@
         function buildCardHTML(tx, showActions) {
             const cat = CATEGORIES[tx.category] || CATEGORIES["Otros"];
             const isExp = tx.type === "expense";
+            const isPending = Boolean(tx.pending);
             const acc = normalizeAccount(tx.account);
             const accBadge = acc === "personal"
                 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-extrabold">👤 Personal</span>`
                 : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">👥 Común</span>`;
+            const pendingBadge = isPending
+                ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-extrabold">⏳ Pendiente</span>`
+                : "";
             const attBtn = tx.attachmentId
                 ? `<button type="button" data-view-att="${esc(tx.attachmentId)}" data-att-title="${esc(tx.concept)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg theme-accent-soft border text-[11px] font-extrabold">📎 Factura</button>`
                 : "";
 
+            const rightSideHTML = isPending
+                ? `<button type="button" data-quick-amt="${esc(tx.id)}" class="touch-target px-2.5 py-1.5 rounded-xl bg-amber-500 active:bg-amber-600 text-white text-xs font-extrabold shadow-2xs shrink-0">+ Poner €</button>`
+                : `<div class="text-right shrink-0" data-edit-id="${esc(tx.id)}">
+                        <p class="text-sm font-black ${isExp ? 'text-rose-500' : 'theme-accent-text'}">
+                            ${isExp ? "-" : "+"}${formatEUR(tx.amount)}
+                        </p>
+                   </div>`;
+
             return `
-                <div class="rounded-2xl theme-surface border p-3.5 shadow-2xs space-y-2.5">
+                <div class="rounded-2xl theme-surface ${isPending ? 'border-amber-500/40' : ''} border p-3.5 shadow-2xs space-y-2.5">
                     <div class="flex items-center justify-between gap-2.5">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1" data-edit-id="${esc(tx.id)}">
                             <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0" style="background:${cat.color}22">
@@ -1383,15 +1455,12 @@
                                 <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
                                     <span class="text-[11px] font-semibold theme-subtext">${esc(tx.date)} · ${esc(tx.category)}</span>
                                     ${accBadge}
+                                    ${pendingBadge}
                                     ${attBtn}
                                 </div>
                             </div>
                         </div>
-                        <div class="text-right shrink-0" data-edit-id="${esc(tx.id)}">
-                            <p class="text-sm font-black ${isExp ? 'text-rose-500' : 'theme-accent-text'}">
-                                ${isExp ? "-" : "+"}${formatEUR(tx.amount)}
-                            </p>
-                        </div>
+                        ${rightSideHTML}
                     </div>
                     ${showActions ? `
                     <div class="grid grid-cols-2 gap-2 pt-2 border-t theme-border">
@@ -1402,6 +1471,12 @@
         }
 
         function attachCardEvents(container) {
+            container.querySelectorAll("[data-quick-amt]").forEach(b => {
+                b.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    openQuickAmountModal(b.getAttribute("data-quick-amt"));
+                });
+            });
             container.querySelectorAll("[data-view-att]").forEach(b => {
                 b.addEventListener("click", (e) => {
                     e.stopPropagation();
@@ -1445,6 +1520,7 @@
                 if (cat !== "all" && t.category !== cat) return false;
                 if (typ === "expense" && t.type !== "expense") return false;
                 if (typ === "income" && t.type !== "income") return false;
+                if (typ === "pending" && !t.pending) return false;
                 if (typ === "invoice" && !t.attachmentId) return false;
                 if (q && !`${t.concept} ${t.category} ${(t.invoiceMeta && t.invoiceMeta.provider) || ""}`.toLowerCase().includes(q)) return false;
                 return true;
@@ -1619,7 +1695,9 @@
                 document.getElementById("tx-id").value = tx.id;
                 setModalType(tx.type);
                 setModalAccount(tx.account);
-                document.getElementById("tx-amount").value = Number(tx.amount).toFixed(2).replace(".", ",");
+                document.getElementById("tx-amount").value = (tx.pending && (!tx.amount || Number(tx.amount) === 0))
+                    ? ""
+                    : Number(tx.amount).toFixed(2).replace(".", ",");
                 document.getElementById("tx-date").value = tx.date;
                 document.getElementById("tx-concept").value = tx.concept;
                 document.getElementById("tx-category").value = CATEGORIES[tx.category] ? tx.category : "Otros";
@@ -2013,11 +2091,10 @@
 
             document.getElementById("form-tx").addEventListener("submit", async (e) => {
                 e.preventDefault();
-                const amount = parseDecimalES(document.getElementById("tx-amount").value);
-                if (amount <= 0) {
-                    toast("Introduce un importe mayor que 0 €", true);
-                    return;
-                }
+                const rawAmountStr = (document.getElementById("tx-amount").value || "").trim();
+                const amount = rawAmountStr === "" ? 0 : parseDecimalES(rawAmountStr);
+                const isPending = rawAmountStr === "" || amount <= 0;
+
                 const dateVal = document.getElementById("tx-date").value;
                 const conceptVal = document.getElementById("tx-concept").value.trim() || "Movimiento";
                 const categoryVal = document.getElementById("tx-category").value;
@@ -2050,7 +2127,8 @@
                     type: state.editingType,
                     account: state.editingAccount,
                     concept: conceptVal,
-                    amount,
+                    amount: isPending ? 0 : amount,
+                    pending: isPending,
                     date: dateVal,
                     category: categoryVal,
                     attachmentId: attId,
@@ -2070,27 +2148,128 @@
                 saveState();
                 document.getElementById("modal-tx").classList.add("hidden");
                 renderAll();
-                toast(existingId ? "Movimiento actualizado" : "Guardado correctamente");
+
+                if (isPending) {
+                    toast("Guardado como pendiente de importe");
+                } else if (!existingId && state.editingType === "expense") {
+                    const catMonthTotal = getMonthTx(state.selectedMonth)
+                        .filter(t => t.type === "expense" && t.category === categoryVal)
+                        .reduce((s, t) => s + Number(t.amount || 0), 0);
+                    toast(`+${formatEUR(amount)} · Total ${categoryVal}: ${formatEUR(catMonthTotal)}`);
+                } else {
+                    toast(existingId ? "Movimiento actualizado" : "Guardado correctamente");
+                }
             });
 
             document.getElementById("btn-delete-tx").addEventListener("click", () => {
-                const id = document.getElementById("tx-id").value;
-                if (!id) return;
-                openConfirm("¿Eliminar movimiento?", "Esta acción borrará este registro de tu contabilidad.", async () => {
-                    const t = state.transactions.find(x => x.id === id);
+                const existingId = document.getElementById("tx-id").value;
+                if (!existingId) return;
+                openConfirm("¿Eliminar movimiento?", "Se borrará este movimiento y su factura adjunta.", async () => {
+                    const t = state.transactions.find(x => x.id === existingId);
                     if (t && t.attachmentId) await deleteAttachment(t.attachmentId);
-                    state.transactions = state.transactions.filter(x => x.id !== id);
+                    state.transactions = state.transactions.filter(x => x.id !== existingId);
                     saveState();
                     document.getElementById("modal-tx").classList.add("hidden");
                     renderAll();
-                    toast("Movimiento borrado");
+                    toast("Movimiento eliminado");
                 });
             });
 
-            document.getElementById("filter-search").addEventListener("input", () => renderMovementsList(getMonthTx(state.selectedMonth)));
-            document.getElementById("filter-category").addEventListener("change", () => renderMovementsList(getMonthTx(state.selectedMonth)));
-            document.getElementById("filter-type").addEventListener("change", () => renderMovementsList(getMonthTx(state.selectedMonth)));
+            // Visor de facturas
+            document.getElementById("btn-close-viewer").addEventListener("click", () => {
+                document.getElementById("modal-viewer").classList.add("hidden");
+                document.getElementById("viewer-body").innerHTML = "";
+            });
 
+            // Aviso de pendientes en Resumen -> saltar a Movimientos filtrado por pendientes
+            document.getElementById("btn-view-pending").addEventListener("click", () => {
+                document.getElementById("filter-type").value = "pending";
+                switchTab("movimientos");
+                renderMovementsList(getMonthTx(state.selectedMonth));
+            });
+
+            // Copiar conceptos del mes anterior sin importe (pendientes)
+            document.getElementById("btn-clone-prev-month").addEventListener("click", () => {
+                const prevM = shiftMonth(state.selectedMonth, -1);
+                const prevList = getMonthTx(prevM);
+                if (!prevList.length) {
+                    toast(`No hay movimientos en ${formatMonth(prevM)} para copiar`, true);
+                    return;
+                }
+                const [ty, tm] = state.selectedMonth.split("-").map(Number);
+                const maxDay = new Date(ty, tm, 0).getDate();
+
+                const cloned = prevList.map((t, i) => {
+                    const origDay = parseInt(String(t.date || "").slice(8, 10), 10) || 1;
+                    const safeDay = String(Math.min(origDay, maxDay)).padStart(2, "0");
+                    return {
+                        id: "tx_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 5),
+                        type: t.type,
+                        account: normalizeAccount(t.account),
+                        concept: t.concept,
+                        amount: 0,
+                        pending: true,
+                        date: `${state.selectedMonth}-${safeDay}`,
+                        category: CATEGORIES[t.category] ? t.category : "Otros",
+                        attachmentId: null,
+                        attachmentName: null,
+                        attachmentMime: null,
+                        invoiceMeta: (t.invoiceMeta && t.invoiceMeta.provider)
+                            ? { provider: t.invoiceMeta.provider }
+                            : null
+                    };
+                });
+
+                state.transactions.push(...cloned);
+                saveState();
+                renderAll();
+                toast(`Copiados ${cloned.length} conceptos como pendientes de €`);
+            });
+
+            // Modal rápido para poner importe a un pendiente
+            document.getElementById("btn-qa-cancel").addEventListener("click", () => {
+                document.getElementById("modal-quick-amount").classList.add("hidden");
+            });
+
+            document.getElementById("form-quick-amount").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const id = document.getElementById("qa-tx-id").value;
+                const val = parseDecimalES(document.getElementById("qa-amount-input").value);
+                if (val <= 0) {
+                    toast("Introduce un importe válido mayor que 0 €", true);
+                    return;
+                }
+                const idx = state.transactions.findIndex(t => t.id === id);
+                if (idx !== -1) {
+                    const tx = state.transactions[idx];
+                    tx.amount = val;
+                    tx.pending = false;
+                    saveState();
+                    document.getElementById("modal-quick-amount").classList.add("hidden");
+                    renderAll();
+                    if (tx.type === "expense") {
+                        const catMonthTotal = getMonthTx(state.selectedMonth)
+                            .filter(t => t.type === "expense" && t.category === tx.category)
+                            .reduce((s, t) => s + Number(t.amount || 0), 0);
+                        toast(`+${formatEUR(val)} · Total ${tx.category}: ${formatEUR(catMonthTotal)}`);
+                    } else {
+                        toast(`Importe guardado: +${formatEUR(val)}`);
+                    }
+                }
+            });
+
+            // Filtros en Movimientos
+            document.getElementById("filter-search").addEventListener("input", () => {
+                renderMovementsList(getMonthTx(state.selectedMonth));
+            });
+            document.getElementById("filter-category").addEventListener("change", () => {
+                renderMovementsList(getMonthTx(state.selectedMonth));
+            });
+            document.getElementById("filter-type").addEventListener("change", () => {
+                renderMovementsList(getMonthTx(state.selectedMonth));
+            });
+
+            // Comparador mensual e IA
             document.getElementById("cmp-month-current").addEventListener("change", (e) => {
                 state.compareCurrent = e.target.value;
                 document.getElementById("ai-explanation-box").classList.add("hidden");
@@ -2103,118 +2282,152 @@
             });
             document.getElementById("btn-explain-ai").addEventListener("click", explainComparisonAI);
 
-            document.getElementById("btn-close-viewer").addEventListener("click", () => {
-                document.getElementById("modal-viewer").classList.add("hidden");
-                document.getElementById("viewer-body").innerHTML = "";
-            });
-
-            document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
-                document.getElementById("modal-confirm").classList.add("hidden");
-                confirmAction = null;
-            });
-            document.getElementById("btn-confirm-ok").addEventListener("click", () => {
-                document.getElementById("modal-confirm").classList.add("hidden");
-                if (typeof confirmAction === "function") confirmAction();
-                confirmAction = null;
-            });
-
-            function startEmpty() {
-                openConfirm("¿Empezar de cero?", "Se vaciarán los datos actuales para que empieces tu contabilidad desde 0,00 €.", () => {
-                    state.transactions = [];
-                    state.isDemo = false;
-                    saveState();
-                    renderAll();
-                    toast("Contabilidad lista desde 0,00 €");
-                });
-            }
-
-            function restoreDemo() {
-                state.transactions = buildDemoData();
-                state.isDemo = true;
-                state.selectedMonth = getCurrAndPrevMonths().curr;
-                saveState();
-                renderAll();
-                toast("Ejemplo de 2 meses cargado");
-            }
-
-            document.getElementById("btn-header-reset").addEventListener("click", () => {
-                if (state.isDemo) startEmpty();
-                else restoreDemo();
-            });
-            document.getElementById("btn-banner-clear").addEventListener("click", startEmpty);
-            document.getElementById("btn-reset-empty").addEventListener("click", startEmpty);
-            document.getElementById("btn-restore-demo").addEventListener("click", restoreDemo);
-
+            // Ajustes: API Key de Gemini
             document.getElementById("btn-save-gemini-key").addEventListener("click", () => {
-                const v = (document.getElementById("input-gemini-key").value || "").trim();
-                storageSet(KEY_API, v);
+                const val = (document.getElementById("input-gemini-key").value || "").trim();
+                storageSet(KEY_API, val);
                 refreshApiKeyBadge();
-                toast(v ? "Clave API de Gemini guardada" : "Clave vacía");
+                toast(val ? "API Key de Gemini guardada en el móvil" : "Clave vacía");
             });
             document.getElementById("btn-clear-gemini-key").addEventListener("click", () => {
                 storageSet(KEY_API, "");
                 refreshApiKeyBadge();
-                toast("Clave API eliminada");
+                toast("API Key eliminada");
             });
 
+            // Ajustes: Exportar CSV / JSON e Importar JSON
             document.getElementById("btn-export-csv").addEventListener("click", () => {
-                const sep = ";";
-                const head = ["Fecha", "Cuenta", "Tipo", "Categoria", "Concepto", "Importe_EUR", "Proveedor", "Consumo", "Unidad", "Tarifa", "Dias"];
-                const rows = state.transactions.map(t => {
-                    const m = t.invoiceMeta || {};
-                    return [
-                        t.date,
-                        normalizeAccount(t.account) === "personal" ? "Cuenta Personal" : "Cuenta Común",
-                        t.type === "expense" ? "Gasto" : "Ingreso",
-                        t.category,
-                        `"${String(t.concept || "").replace(/"/g, '""')}"`,
-                        Number(t.amount || 0).toFixed(2).replace(".", ","),
-                        `"${String(m.provider || "").replace(/"/g, '""')}"`,
-                        m.usage || "",
-                        m.unit || "",
-                        m.unitPrice ? String(m.unitPrice).replace(".", ",") : "",
-                        m.days || ""
-                    ].join(sep);
-                });
-                downloadFile("\uFEFF" + head.join(sep) + "\n" + rows.join("\n"), `mis_gastos_${state.selectedMonth}.csv`, "text/csv;charset=utf-8");
+                const header = "Fecha;Cuenta;Tipo;Concepto;Categoría;Importe (€);Estado;Proveedor\n";
+                const rows = [...state.transactions]
+                    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+                    .map(t => {
+                        const acc = normalizeAccount(t.account) === "personal" ? "Personal" : "Cuenta Común";
+                        const tipo = t.type === "income" ? "Ingreso" : "Gasto";
+                        const imp = t.pending ? "" : Number(t.amount || 0).toFixed(2).replace(".", ",");
+                        const est = t.pending ? "Pendiente" : "Confirmado";
+                        const prov = (t.invoiceMeta && t.invoiceMeta.provider) || "";
+                        return [t.date, acc, tipo, t.concept, t.category, imp, est, prov]
+                            .map(v => `"${String(v || "").replace(/"/g, '""')}"`)
+                            .join(";");
+                    })
+                    .join("\n");
+                downloadFile("\uFEFF" + header + rows, `Mis_Gastos_${state.selectedMonth}.csv`, "text/csv;charset=utf-8;");
             });
 
             document.getElementById("btn-export-json").addEventListener("click", () => {
-                downloadFile(JSON.stringify({ version: 4, transactions: state.transactions }, null, 2), `copia_gastos_${state.selectedMonth}.json`, "application/json");
+                const payload = JSON.stringify({
+                    app: "Mis Gastos €",
+                    version: 4,
+                    exportedAt: new Date().toISOString(),
+                    transactions: state.transactions
+                }, null, 2);
+                downloadFile(payload, `Copia_Mis_Gastos_${new Date().toISOString().slice(0, 10)}.json`, "application/json");
             });
 
-            document.getElementById("input-import-json").addEventListener("change", async (e) => {
-                const f = e.target.files && e.target.files[0];
-                if (!f) return;
-                try {
-                    const data = JSON.parse(await f.text());
-                    const list = Array.isArray(data) ? data : data.transactions;
-                    if (!Array.isArray(list)) throw new Error();
-                    state.transactions = list.map(t => ({ ...t, account: normalizeAccount(t.account) }));
+            document.getElementById("input-import-json").addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const data = JSON.parse(String(reader.result || "{}"));
+                        const list = Array.isArray(data) ? data : (Array.isArray(data.transactions) ? data.transactions : null);
+                        if (!list) throw new Error("INVALID");
+                        state.transactions = list.map(t => ({
+                            ...t,
+                            account: normalizeAccount(t.account),
+                            pending: Boolean(t.pending)
+                        }));
+                        state.isDemo = false;
+                        saveState();
+                        renderAll();
+                        toast(`Importados ${state.transactions.length} movimientos`);
+                    } catch (err) {
+                        toast("El archivo JSON no es válido", true);
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = "";
+            });
+
+            // Reiniciar datos / Restaurar demo
+            const clearAllToEmpty = () => {
+                openConfirm("¿Empezar de cero?", "Se borrarán todos los movimientos actuales para que registres los tuyos.", () => {
+                    state.transactions = [];
                     state.isDemo = false;
                     saveState();
                     renderAll();
-                    toast("Copia de seguridad restaurada");
-                } catch (err) {
-                    toast("Archivo JSON no válido", true);
+                    toast("Aplicación lista para tus datos");
+                });
+            };
+
+            const restoreDemoData = () => {
+                state.transactions = buildDemoData();
+                state.isDemo = true;
+                const m = getCurrAndPrevMonths();
+                state.selectedMonth = m.curr;
+                saveState();
+                renderAll();
+                toast("Datos de ejemplo restaurados");
+            };
+
+            document.getElementById("btn-header-reset").addEventListener("click", () => {
+                if (state.isDemo) clearAllToEmpty();
+                else restoreDemoData();
+            });
+            document.getElementById("btn-banner-clear").addEventListener("click", clearAllToEmpty);
+            document.getElementById("btn-reset-empty").addEventListener("click", clearAllToEmpty);
+            document.getElementById("btn-restore-demo").addEventListener("click", restoreDemoData);
+
+            // Modal confirmación
+            document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+                document.getElementById("modal-confirm").classList.add("hidden");
+                confirmAction = null;
+            });
+            document.getElementById("btn-confirm-ok").addEventListener("click", async () => {
+                document.getElementById("modal-confirm").classList.add("hidden");
+                if (typeof confirmAction === "function") {
+                    const fn = confirmAction;
+                    confirmAction = null;
+                    await fn();
                 }
-                e.target.value = "";
+            });
+
+            // Cerrar modales tocando el fondo oscuro
+            ["modal-tx", "modal-viewer", "modal-quick-amount", "modal-confirm"].forEach(modalId => {
+                const el = document.getElementById(modalId);
+                el.addEventListener("click", (e) => {
+                    if (e.target === el) {
+                        el.classList.add("hidden");
+                        if (modalId === "modal-viewer") {
+                            document.getElementById("viewer-body").innerHTML = "";
+                        }
+                    }
+                });
             });
         }
 
-        function init() {
-            applyTheme(getThemePreference());
-            loadState();
-            refreshApiKeyBadge();
-            bindEvents();
-            renderAll();
+        function openQuickAmountModal(txId) {
+            const tx = state.transactions.find(t => t.id === txId);
+            if (!tx) return;
+            document.getElementById("qa-tx-id").value = tx.id;
+            document.getElementById("qa-concept").textContent = tx.concept;
+            const accLabel = normalizeAccount(tx.account) === "personal" ? "Cuenta Personal" : "Cuenta Común";
+            document.getElementById("qa-meta").textContent = `${tx.date} · ${tx.category} (${accLabel})`;
+            document.getElementById("qa-amount-input").value = "";
+            document.getElementById("modal-quick-amount").classList.remove("hidden");
+            setTimeout(() => {
+                const inp = document.getElementById("qa-amount-input");
+                if (inp) inp.focus();
+            }, 60);
         }
 
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", init);
-        } else {
-            init();
-        }
+        // ---------------- ARRANQUE DE LA APLICACIÓN ----------------
+        applyTheme();
+        loadState();
+        refreshApiKeyBadge();
+        bindEvents();
+        renderAll();
     })();
     </script>
 </body>
