@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Mis Gastos €">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#059669">
+    <meta id="meta-theme-color" name="theme-color" content="#f3f5f8">
     <title>Mis Gastos € · App Móvil</title>
 
     <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
@@ -91,8 +91,55 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Estilos Estrictos Mobile-First App Shell -->
+    <!-- Estilos Estrictos Mobile-First App Shell + Variables Tema Claro / Oscuro -->
     <style>
+        :root {
+            --bg-outer: #e9edf3;
+            --bg-app: #f3f5f8;
+            --bg-surface: #ffffff;
+            --bg-elevated: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.94);
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --accent-soft: #ecfdf5;
+            --accent-soft-border: #a7f3d0;
+            --accent-soft-text: #065f46;
+            --donut-track: #e2e8f0;
+            --badge-red-bg: #ffe4e6;
+            --badge-red-text: #be123c;
+            --badge-green-bg: #d1fae5;
+            --badge-green-text: #065f46;
+            --shadow-shell: 0 0 40px rgba(15, 23, 42, 0.08);
+        }
+
+        html.dark {
+            color-scheme: dark;
+            --bg-outer: #060a14;
+            --bg-app: #0b1120;
+            --bg-surface: #131c31;
+            --bg-elevated: #19233c;
+            --bg-header: rgba(19, 28, 49, 0.94);
+            --border-color: #24324d;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-soft: rgba(16, 185, 129, 0.14);
+            --accent-soft-border: rgba(16, 185, 129, 0.32);
+            --accent-soft-text: #6ee7b7;
+            --donut-track: #24324d;
+            --badge-red-bg: rgba(244, 63, 94, 0.18);
+            --badge-red-text: #fda4af;
+            --badge-green-bg: rgba(16, 185, 129, 0.18);
+            --badge-green-text: #6ee7b7;
+            --shadow-shell: 0 0 45px rgba(0, 0, 0, 0.55);
+        }
+
         *, *::before, *::after {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -103,30 +150,32 @@
             overflow-x: hidden;
             margin: 0;
             padding: 0;
-            background-color: #f1f5f9;
-            color: #0f172a;
+            background-color: var(--bg-outer);
+            color: var(--text-primary);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
         .app-shell {
             width: 100%;
             max-width: 480px;
             min-height: 100dvh;
             margin: 0 auto;
-            background-color: #f8fafc;
+            background-color: var(--bg-app);
             padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
             position: relative;
-            box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+            box-shadow: var(--shadow-shell);
+            transition: background-color 0.2s ease;
         }
         .app-header {
             position: sticky;
             top: 0;
             z-index: 30;
             padding-top: max(12px, env(safe-area-inset-top, 12px));
-            background-color: rgba(255, 255, 255, 0.96);
+            background-color: var(--bg-header);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--border-color);
         }
         .bottom-nav {
             position: fixed;
@@ -136,12 +185,66 @@
             width: 100%;
             max-width: 480px;
             z-index: 40;
-            background-color: rgba(255, 255, 255, 0.97);
+            background-color: var(--bg-header);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid var(--border-color);
             padding-bottom: env(safe-area-inset-bottom, 0px);
         }
+
+        /* Clases semánticas adaptables al tema */
+        .theme-surface {
+            background-color: var(--bg-surface);
+            border-color: var(--border-color);
+        }
+        .theme-elevated {
+            background-color: var(--bg-elevated);
+            border-color: var(--border-color);
+        }
+        .theme-border {
+            border-color: var(--border-color);
+        }
+        .theme-text {
+            color: var(--text-primary);
+        }
+        .theme-subtext {
+            color: var(--text-secondary);
+        }
+        .theme-muted {
+            color: var(--text-muted);
+        }
+        .theme-accent-text {
+            color: var(--accent);
+        }
+        .theme-accent-soft {
+            background-color: var(--accent-soft);
+            border-color: var(--accent-soft-border);
+            color: var(--accent-soft-text);
+        }
+        .theme-input {
+            background-color: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .theme-input::placeholder {
+            color: var(--text-muted);
+        }
+        .theme-input:focus {
+            border-color: var(--accent);
+            background-color: var(--bg-surface);
+        }
+        .theme-badge-red {
+            background-color: var(--badge-red-bg);
+            color: var(--badge-red-text);
+        }
+        .theme-badge-green {
+            background-color: var(--badge-green-bg);
+            color: var(--badge-green-text);
+        }
+        .fab-ring {
+            border-color: var(--bg-app);
+        }
+
         /* Evitar auto-zoom en iOS Safari y asegurar zonas táctiles cómodas */
         input, select, textarea, button {
             font-size: 16px;
@@ -153,7 +256,7 @@
             position: fixed;
             inset: 0;
             z-index: 50;
-            background-color: rgba(15, 23, 42, 0.55);
+            background-color: rgba(6, 10, 20, 0.65);
             backdrop-filter: blur(3px);
             display: flex;
             align-items: flex-end;
@@ -163,13 +266,15 @@
             width: 100%;
             max-width: 480px;
             max-height: 92dvh;
-            background-color: #ffffff;
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border-top: 1px solid var(--border-color);
             border-top-left-radius: 28px;
             border-top-right-radius: 28px;
             padding-bottom: env(safe-area-inset-bottom, 12px);
             display: flex;
             flex-direction: column;
-            box-shadow: 0 -10px 35px rgba(15, 23, 42, 0.2);
+            box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.3);
             animation: slideUpSheet 0.22s ease-out;
         }
         @keyframes slideUpSheet {
@@ -184,12 +289,30 @@
             animation: pulseSoft 1.5s infinite ease-in-out;
         }
     </style>
+
+    <!-- Aplicación instantánea del tema antes del primer pintado para evitar parpadeos -->
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem("mis_gastos_theme_v1") || "system";
+                var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                var isDark = savedTheme === "dark" || (savedTheme === "system" && prefersDark);
+                if (isDark) {
+                    document.documentElement.classList.add("dark");
+                }
+                var metaTheme = document.getElementById("meta-theme-color");
+                if (metaTheme) {
+                    metaTheme.setAttribute("content", isDark ? "#0b1120" : "#f3f5f8");
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
 
     <!-- Notificación Toast Superior -->
     <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-[440px] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
-        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold">
+        <div class="bg-slate-900 dark:bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-semibold">
             <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
             <span id="toast-text" class="truncate">Listo</span>
         </div>
@@ -206,35 +329,40 @@
             <div class="flex items-center justify-between gap-2">
                 <!-- Logo Verde Esmeralda € + Título -->
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-700 text-white flex items-center justify-center font-extrabold text-xl shadow-sm shrink-0">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center font-extrabold text-xl shadow-sm shrink-0">
                         €
                     </div>
                     <div class="min-w-0">
-                        <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight truncate">Mis Gastos</h1>
-                        <p class="text-[11px] font-semibold text-emerald-700 leading-tight">Control mensual y facturas IA</p>
+                        <h1 class="text-lg font-extrabold tracking-tight theme-text leading-tight truncate">Mis Gastos</h1>
+                        <p class="text-[11px] font-semibold theme-accent-text leading-tight">Control mensual y facturas IA</p>
                     </div>
                 </div>
 
-                <!-- Botón rápido Demo / Reiniciar -->
-                <button id="btn-header-reset" type="button" class="touch-target px-3 py-2 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
-                    <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    <span id="header-reset-label">De cero</span>
-                </button>
+                <!-- Botones Rápidos Cabecera: Tema + Demo / Reiniciar -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="btn-header-theme" type="button" class="touch-target w-11 h-11 rounded-xl theme-elevated border flex items-center justify-center theme-text active:scale-95 transition" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+                        <span id="header-theme-icon" class="text-base">🌓</span>
+                    </button>
+                    <button id="btn-header-reset" type="button" class="touch-target px-3 py-2 rounded-xl theme-elevated border theme-text text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                        <svg class="w-4 h-4 theme-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span id="header-reset-label">De cero</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Selector de Mes Compacto -->
-            <div class="flex items-center justify-between bg-slate-100 rounded-2xl p-1 border border-slate-200/80">
-                <button id="btn-prev-month" type="button" class="touch-target w-11 h-11 rounded-xl bg-white/80 active:bg-white flex items-center justify-center text-slate-700 shadow-2xs" aria-label="Mes anterior">
+            <div class="flex items-center justify-between theme-elevated rounded-2xl p-1 border">
+                <button id="btn-prev-month" type="button" class="touch-target w-11 h-11 rounded-xl theme-surface border flex items-center justify-center theme-text shadow-2xs" aria-label="Mes anterior">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
                 </button>
                 <div class="flex items-center gap-2">
-                    <span id="current-month-label" class="text-base font-extrabold text-slate-900 capitalize">Diciembre 2026</span>
+                    <span id="current-month-label" class="text-base font-extrabold theme-text capitalize">Diciembre 2026</span>
                 </div>
-                <button id="btn-next-month" type="button" class="touch-target w-11 h-11 rounded-xl bg-white/80 active:bg-white flex items-center justify-center text-slate-700 shadow-2xs" aria-label="Mes siguiente">
+                <button id="btn-next-month" type="button" class="touch-target w-11 h-11 rounded-xl theme-surface border flex items-center justify-center theme-text shadow-2xs" aria-label="Mes siguiente">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
@@ -246,11 +374,11 @@
         <main class="flex-1 px-4 pt-3.5 space-y-4">
 
             <!-- Aviso Compacto Datos Demo -->
-            <div id="demo-banner" class="rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <p class="text-xs text-emerald-950 font-medium leading-snug">
+            <div id="demo-banner" class="rounded-2xl theme-accent-soft border px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <p class="text-xs font-medium leading-snug">
                     <strong class="font-extrabold">Modo ejemplo:</strong> 2 meses precargados con facturas de Iberdrola y Mercadona.
                 </p>
-                <button id="btn-banner-clear" type="button" class="touch-target px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-extrabold shrink-0">
+                <button id="btn-banner-clear" type="button" class="touch-target px-3 py-1.5 rounded-xl theme-surface border theme-accent-text text-xs font-extrabold shrink-0">
                     Vaciar
                 </button>
             </div>
@@ -258,7 +386,7 @@
             <!-- ================= PESTAÑA 1: RESUMEN ================= -->
             <section id="view-resumen" class="space-y-4">
                 <!-- Tarjeta Principal Balance -->
-                <div class="rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white p-5 shadow-lg shadow-emerald-700/20 space-y-4">
+                <div class="rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white p-5 shadow-lg shadow-emerald-900/20 space-y-4">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">Balance restante</p>
@@ -296,32 +424,32 @@
                 </div>
 
                 <!-- Acceso Rápido Comparativa Intermensual -->
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs flex items-center justify-between gap-3">
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Vs mes anterior</p>
-                        <p id="quick-diff-title" class="text-sm font-extrabold text-slate-900 mt-0.5 truncate">Calculando...</p>
-                        <p class="text-xs text-slate-500 mt-0.5">Analiza tarifas, kWh y tickets con IA</p>
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider theme-accent-text">Vs mes anterior</p>
+                        <p id="quick-diff-title" class="text-sm font-extrabold theme-text mt-0.5 truncate">Calculando...</p>
+                        <p class="text-xs theme-subtext mt-0.5">Analiza tarifas, kWh y tickets con IA</p>
                     </div>
-                    <button type="button" data-nav="comparar" class="touch-target px-3.5 py-2.5 rounded-2xl bg-emerald-50 active:bg-emerald-100 text-emerald-800 text-xs font-extrabold shrink-0">
+                    <button type="button" data-nav="comparar" class="touch-target px-3.5 py-2.5 rounded-2xl theme-accent-soft border text-xs font-extrabold shrink-0">
                         Motivos →
                     </button>
                 </div>
 
                 <!-- Gráfico Circular SVG + Desglose Categorías -->
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-4">
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold text-slate-900">Gastos por Categoría</h3>
-                        <span class="text-xs font-semibold text-slate-400">Toca para ver detalle</span>
+                        <h3 class="text-sm font-extrabold theme-text">Gastos por Categoría</h3>
+                        <span class="text-xs font-semibold theme-muted">Toca para ver detalle</span>
                     </div>
 
                     <div class="flex flex-col items-center">
                         <div class="relative w-44 h-44 flex items-center justify-center">
                             <svg id="donut-svg" viewBox="0 0 42 42" class="w-full h-full -rotate-90 overflow-visible">
-                                <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#e2e8f0" stroke-width="5.5"></circle>
+                                <circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="var(--donut-track)" stroke-width="5.5"></circle>
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-4">
-                                <span id="donut-center-label" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Gasto</span>
-                                <span id="donut-center-value" class="text-base font-black text-slate-900 mt-0.5">1.513,90 €</span>
+                                <span id="donut-center-label" class="text-[10px] font-extrabold uppercase tracking-wider theme-muted">Total Gasto</span>
+                                <span id="donut-center-value" class="text-base font-black theme-text mt-0.5">1.513,90 €</span>
                             </div>
                         </div>
                         <div id="donut-legend" class="w-full mt-4 space-y-2.5"></div>
@@ -329,10 +457,10 @@
                 </div>
 
                 <!-- Últimos Movimientos del Mes -->
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3">
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-3">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-extrabold text-slate-900">Últimos movimientos</h3>
-                        <button type="button" data-nav="movimientos" class="touch-target px-2 text-xs font-extrabold text-emerald-700">Ver todos</button>
+                        <h3 class="text-sm font-extrabold theme-text">Últimos movimientos</h3>
+                        <button type="button" data-nav="movimientos" class="touch-target px-2 text-xs font-extrabold theme-accent-text">Ver todos</button>
                     </div>
                     <div id="recent-list" class="space-y-2.5"></div>
                 </div>
@@ -340,15 +468,15 @@
 
             <!-- ================= PESTAÑA 2: MOVIMIENTOS ================= -->
             <section id="view-movimientos" class="hidden space-y-3.5">
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-3.5 shadow-2xs space-y-2.5">
+                <div class="rounded-3xl theme-surface border p-3.5 shadow-2xs space-y-2.5">
                     <div class="relative">
-                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-4 h-4 theme-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
-                        <input id="filter-search" type="search" placeholder="Buscar concepto o comercio..." class="touch-target w-full pl-10 pr-3.5 py-2.5 rounded-2xl bg-slate-100 border border-transparent focus:border-emerald-600 focus:bg-white outline-none">
+                        <input id="filter-search" type="search" placeholder="Buscar concepto o comercio..." class="touch-target w-full pl-10 pr-3.5 py-2.5 rounded-2xl theme-input outline-none">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <select id="filter-category" class="touch-target px-3 py-2.5 rounded-2xl bg-slate-100 font-semibold text-slate-800 outline-none">
+                        <select id="filter-category" class="touch-target px-3 py-2.5 rounded-2xl theme-input font-semibold outline-none">
                             <option value="all">Todas categorías</option>
                             <option value="Vivienda">🏠 Vivienda</option>
                             <option value="Alimentación">🛒 Alimentación</option>
@@ -358,7 +486,7 @@
                             <option value="Ahorro">🐷 Ahorro</option>
                             <option value="Otros">📦 Otros</option>
                         </select>
-                        <select id="filter-type" class="touch-target px-3 py-2.5 rounded-2xl bg-slate-100 font-semibold text-slate-800 outline-none">
+                        <select id="filter-type" class="touch-target px-3 py-2.5 rounded-2xl theme-input font-semibold outline-none">
                             <option value="all">Todos</option>
                             <option value="expense">Solo Gastos</option>
                             <option value="income">Solo Ingresos</option>
@@ -368,8 +496,8 @@
                 </div>
 
                 <div class="flex items-center justify-between px-1">
-                    <span id="filtered-count" class="text-xs font-extrabold text-slate-500">0 movimientos</span>
-                    <button id="btn-list-new" type="button" class="touch-target px-2 text-xs font-extrabold text-emerald-700">+ Nuevo movimiento</button>
+                    <span id="filtered-count" class="text-xs font-extrabold theme-subtext">0 movimientos</span>
+                    <button id="btn-list-new" type="button" class="touch-target px-2 text-xs font-extrabold theme-accent-text">+ Nuevo movimiento</button>
                 </div>
 
                 <div id="full-movements-list" class="space-y-2.5"></div>
@@ -377,89 +505,114 @@
 
             <!-- ================= PESTAÑA 3: COMPARAR MESES Y FACTURAS IA ================= -->
             <section id="view-comparar" class="hidden space-y-4">
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3.5">
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-3.5">
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-900">Comparador Mensual</h2>
-                        <p class="text-xs text-slate-500">Compara gastos y recibos para saber por qué ha subido o bajado el gasto</p>
+                        <h2 class="text-base font-extrabold theme-text">Comparador Mensual</h2>
+                        <p class="text-xs theme-subtext">Compara gastos y recibos para saber por qué ha subido o bajado el gasto</p>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 bg-slate-100 p-2 rounded-2xl">
+                    <div class="grid grid-cols-2 gap-2 theme-elevated border p-2 rounded-2xl">
                         <div>
-                            <label class="block text-[10px] font-extrabold uppercase text-slate-400 px-1">Mes analizado</label>
-                            <select id="cmp-month-current" class="touch-target w-full bg-transparent font-extrabold text-slate-900 px-1 outline-none"></select>
+                            <label class="block text-[10px] font-extrabold uppercase theme-muted px-1">Mes analizado</label>
+                            <select id="cmp-month-current" class="touch-target w-full bg-transparent font-extrabold theme-text px-1 outline-none"></select>
                         </div>
                         <div>
-                            <label class="block text-[10px] font-extrabold uppercase text-slate-400 px-1">Comparar con</label>
-                            <select id="cmp-month-base" class="touch-target w-full bg-transparent font-extrabold text-slate-900 px-1 outline-none"></select>
+                            <label class="block text-[10px] font-extrabold uppercase theme-muted px-1">Comparar con</label>
+                            <select id="cmp-month-base" class="touch-target w-full bg-transparent font-extrabold theme-text px-1 outline-none"></select>
                         </div>
                     </div>
 
                     <div id="cmp-summary-cards" class="grid grid-cols-3 gap-2"></div>
 
-                    <button id="btn-explain-ai" type="button" class="touch-target w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 active:opacity-95 text-white text-sm font-extrabold shadow-md shadow-emerald-700/20 flex items-center justify-center gap-2">
+                    <button id="btn-explain-ai" type="button" class="touch-target w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 active:opacity-95 text-white text-sm font-extrabold shadow-md shadow-emerald-900/20 flex items-center justify-center gap-2">
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                         </svg>
                         <span id="btn-explain-ai-text">Explicar con IA por qué he gastado más</span>
                     </button>
 
-                    <div id="ai-explanation-box" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-sm text-slate-800 space-y-2 leading-relaxed"></div>
+                    <div id="ai-explanation-box" class="hidden rounded-2xl theme-accent-soft border p-3.5 text-sm space-y-2 leading-relaxed"></div>
                 </div>
 
                 <!-- Comparativa por Proveedor / Factura -->
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3">
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-sm font-extrabold text-slate-900">Por Proveedor y Factura</h3>
-                            <p class="text-[11px] text-slate-500">Consumo (kWh/arts), tarifa unitaria y días</p>
+                            <h3 class="text-sm font-extrabold theme-text">Por Proveedor y Factura</h3>
+                            <p class="text-[11px] theme-subtext">Consumo (kWh/arts), tarifa unitaria y días</p>
                         </div>
-                        <button id="btn-cmp-upload" type="button" class="touch-target px-3 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold shrink-0">+ Factura</button>
+                        <button id="btn-cmp-upload" type="button" class="touch-target px-3 py-2 rounded-xl theme-elevated border theme-text text-xs font-extrabold shrink-0">+ Factura</button>
                     </div>
                     <div id="cmp-invoices-list" class="space-y-2.5"></div>
                 </div>
 
                 <!-- Comparativa por Categoría -->
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3">
-                    <h3 class="text-sm font-extrabold text-slate-900">Diferencia por Categoría</h3>
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-3">
+                    <h3 class="text-sm font-extrabold theme-text">Diferencia por Categoría</h3>
                     <div id="cmp-categories-list" class="space-y-2"></div>
                 </div>
             </section>
 
             <!-- ================= PESTAÑA 4: AJUSTES ================= -->
             <section id="view-ajustes" class="hidden space-y-4">
-                <!-- API Key de Gemini para GitHub Pages -->
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3">
+                <!-- Apariencia: Sistema / Claro / Oscuro -->
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <h2 class="text-base font-extrabold text-slate-900">API Key de Gemini (IA Facturas)</h2>
-                        <span id="api-key-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600">Vista previa</span>
+                        <div>
+                            <h2 class="text-base font-extrabold theme-text">Apariencia</h2>
+                            <p class="text-xs theme-subtext">Sincronizado con el tema de tu teléfono</p>
+                        </div>
+                        <span id="theme-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-accent-soft border">Sistema</span>
                     </div>
-                    <p class="text-xs text-slate-500 leading-relaxed">
-                        Si usas la app instalada desde <strong>GitHub Pages</strong>, pega aquí tu clave gratuita de <strong>Google AI Studio</strong> (<code>aistudio.google.com</code>) para leer facturas PDF/foto y generar diagnósticos IA. Se guarda solo en tu móvil.
+                    <div class="grid grid-cols-3 gap-2 theme-elevated border p-1.5 rounded-2xl">
+                        <button type="button" data-theme-choice="system" class="theme-choice-btn touch-target py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 transition">
+                            <span>📱</span>
+                            <span>Sistema</span>
+                        </button>
+                        <button type="button" data-theme-choice="light" class="theme-choice-btn touch-target py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 transition">
+                            <span>☀️</span>
+                            <span>Claro</span>
+                        </button>
+                        <button type="button" data-theme-choice="dark" class="theme-choice-btn touch-target py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 transition">
+                            <span>🌙</span>
+                            <span>Oscuro</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- API Key de Gemini para GitHub Pages -->
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-base font-extrabold theme-text">API Key de Gemini (IA Facturas)</h2>
+                        <span id="api-key-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-elevated theme-subtext">Vista previa</span>
+                    </div>
+                    <p class="text-xs theme-subtext leading-relaxed">
+                        Puedes usar la <strong>misma clave gratuita de Google AI Studio</strong> que ya utilizas en tu otra app (<em>Box Ranking</em>). Se guarda únicamente en la memoria local de tu móvil, nunca en GitHub.
                     </p>
-                    <input id="input-gemini-key" type="password" autocomplete="off" placeholder="Pega tu clave AIzaSy..." class="touch-target w-full px-3.5 py-3 rounded-2xl bg-slate-100 border border-slate-200 focus:border-emerald-600 focus:bg-white outline-none">
+                    <input id="input-gemini-key" type="password" autocomplete="off" placeholder="Pega tu clave AIzaSy..." class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input outline-none">
                     <div class="grid grid-cols-2 gap-2">
                         <button id="btn-save-gemini-key" type="button" class="touch-target py-3 rounded-2xl bg-emerald-600 text-white text-sm font-extrabold">
                             Guardar clave
                         </button>
-                        <button id="btn-clear-gemini-key" type="button" class="touch-target py-3 rounded-2xl bg-slate-100 text-slate-700 text-sm font-bold">
+                        <button id="btn-clear-gemini-key" type="button" class="touch-target py-3 rounded-2xl theme-elevated border theme-subtext text-sm font-bold">
                             Borrar clave
                         </button>
                     </div>
                 </div>
 
                 <!-- Copias de Seguridad y Excel -->
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3">
-                    <h2 class="text-base font-extrabold text-slate-900">Copias de Seguridad y Excel</h2>
-                    <p class="text-xs text-slate-500">Exporta tus datos a Excel (CSV) o guarda una copia completa en JSON.</p>
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-3">
+                    <h2 class="text-base font-extrabold theme-text">Copias de Seguridad y Excel</h2>
+                    <p class="text-xs theme-subtext">Exporta tus datos a Excel (CSV) o guarda una copia completa en JSON.</p>
                     <div class="space-y-2">
-                        <button id="btn-export-csv" type="button" class="touch-target w-full py-3 px-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-extrabold">
+                        <button id="btn-export-csv" type="button" class="touch-target w-full py-3 px-4 rounded-2xl theme-accent-soft border text-sm font-extrabold">
                             Exportar CSV para Excel
                         </button>
                         <div class="grid grid-cols-2 gap-2">
-                            <button id="btn-export-json" type="button" class="touch-target py-3 px-3 rounded-2xl bg-slate-100 text-slate-800 text-xs font-extrabold">
+                            <button id="btn-export-json" type="button" class="touch-target py-3 px-3 rounded-2xl theme-elevated border theme-text text-xs font-extrabold">
                                 Exportar Copia JSON
                             </button>
-                            <label class="touch-target py-3 px-3 rounded-2xl bg-slate-100 text-slate-800 text-xs font-extrabold flex items-center justify-center cursor-pointer">
+                            <label class="touch-target py-3 px-3 rounded-2xl theme-elevated border theme-text text-xs font-extrabold flex items-center justify-center cursor-pointer">
                                 Importar JSON
                                 <input id="input-import-json" type="file" accept="application/json,.json" class="hidden">
                             </label>
@@ -468,14 +621,14 @@
                 </div>
 
                 <!-- Gestión de Datos Demo / Empezar de Cero -->
-                <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-2xs space-y-3">
-                    <h2 class="text-base font-extrabold text-slate-900">Reiniciar Datos</h2>
-                    <p class="text-xs text-slate-500">Borra los datos de ejemplo para llevar tu propia contabilidad o vuelve a cargar la demostración.</p>
+                <div class="rounded-3xl theme-surface border p-4 shadow-2xs space-y-3">
+                    <h2 class="text-base font-extrabold theme-text">Reiniciar Datos</h2>
+                    <p class="text-xs theme-subtext">Borra los datos de ejemplo para llevar tu propia contabilidad o vuelve a cargar la demostración.</p>
                     <div class="space-y-2">
-                        <button id="btn-reset-empty" type="button" class="touch-target w-full py-3 px-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-extrabold">
+                        <button id="btn-reset-empty" type="button" class="touch-target w-full py-3 px-4 rounded-2xl theme-badge-red text-sm font-extrabold">
                             Empezar de cero (borrar datos)
                         </button>
-                        <button id="btn-restore-demo" type="button" class="touch-target w-full py-3 px-4 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold">
+                        <button id="btn-restore-demo" type="button" class="touch-target w-full py-3 px-4 rounded-2xl theme-elevated border theme-subtext text-xs font-bold">
                             Restaurar ejemplo de 2 meses
                         </button>
                     </div>
@@ -486,14 +639,14 @@
         <!-- ================= BARRA DE NAVEGACIÓN INFERIOR FIJA CON BOTÓN CENTRAL (+) ================= -->
         <nav class="bottom-nav">
             <div class="grid grid-cols-5 items-center h-16 px-1">
-                <button type="button" data-nav="resumen" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-extrabold">
+                <button type="button" data-nav="resumen" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 theme-accent-text font-extrabold">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                     </svg>
                     <span class="text-[11px]">Resumen</span>
                 </button>
 
-                <button type="button" data-nav="movimientos" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold">
+                <button type="button" data-nav="movimientos" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 theme-subtext font-semibold">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                     </svg>
@@ -502,21 +655,21 @@
 
                 <!-- Botón Flotante Central Elevado (+) -->
                 <div class="flex items-center justify-center">
-                    <button id="btn-fab-add" type="button" class="w-14 h-14 -mt-6 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-700/35 border-4 border-slate-50 flex items-center justify-center active:scale-95 transition" aria-label="Añadir movimiento o factura">
+                    <button id="btn-fab-add" type="button" class="w-14 h-14 -mt-6 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg shadow-emerald-800/35 border-4 fab-ring flex items-center justify-center active:scale-95 transition" aria-label="Añadir movimiento o factura">
                         <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                         </svg>
                     </button>
                 </div>
 
-                <button type="button" data-nav="comparar" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold">
+                <button type="button" data-nav="comparar" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 theme-subtext font-semibold">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                     </svg>
                     <span class="text-[11px]">Comparar</span>
                 </button>
 
-                <button type="button" data-nav="ajustes" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold">
+                <button type="button" data-nav="ajustes" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 theme-subtext font-semibold">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -531,32 +684,32 @@
     <div id="modal-tx" class="hidden bottom-sheet-backdrop">
         <div class="bottom-sheet-panel">
             <!-- Tirador visual bottom-sheet -->
-            <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto mt-2.5 mb-1 shrink-0"></div>
+            <div class="w-10 h-1.5 rounded-full bg-slate-400/50 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
-            <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 id="modal-tx-title" class="text-base font-extrabold text-slate-900">Nuevo Movimiento</h3>
-                <button id="btn-close-tx" type="button" class="touch-target w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            <div class="px-5 py-3 border-b theme-border flex items-center justify-between shrink-0">
+                <h3 id="modal-tx-title" class="text-base font-extrabold theme-text">Nuevo Movimiento</h3>
+                <button id="btn-close-tx" type="button" class="touch-target w-10 h-10 rounded-full theme-elevated flex items-center justify-center theme-subtext font-bold">✕</button>
             </div>
 
             <form id="form-tx" class="p-4 overflow-y-auto space-y-3.5">
                 <input type="hidden" id="tx-id">
 
                 <!-- Selector Gasto / Ingreso -->
-                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
-                    <button type="button" id="type-btn-expense" class="touch-target py-2.5 rounded-xl text-sm font-extrabold bg-white text-rose-600 shadow-2xs">↓ Gasto</button>
-                    <button type="button" id="type-btn-income" class="touch-target py-2.5 rounded-xl text-sm font-extrabold text-slate-500">↑ Ingreso</button>
+                <div class="grid grid-cols-2 gap-1.5 theme-elevated border p-1 rounded-2xl">
+                    <button type="button" id="type-btn-expense" class="touch-target py-2.5 rounded-xl text-sm font-extrabold theme-surface text-rose-500 shadow-2xs">↓ Gasto</button>
+                    <button type="button" id="type-btn-income" class="touch-target py-2.5 rounded-xl text-sm font-extrabold theme-subtext">↑ Ingreso</button>
                 </div>
 
                 <!-- Bloque Adjuntar Factura PDF o Foto + Lector IA -->
-                <div id="invoice-upload-section" class="rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-3.5 space-y-2.5">
+                <div id="invoice-upload-section" class="rounded-2xl border-2 border-dashed theme-accent-soft p-3.5 space-y-2.5">
                     <div class="space-y-2">
-                        <p class="text-xs font-extrabold text-emerald-950">Factura o Ticket (PDF / Cámara / Galería)</p>
+                        <p class="text-xs font-extrabold">Factura o Ticket (PDF / Cámara / Galería)</p>
                         <div class="grid grid-cols-2 gap-2">
-                            <label class="touch-target px-3 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <label class="touch-target px-3 py-2.5 rounded-xl theme-surface border theme-accent-text text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
                                 <span>📄 PDF / Galería</span>
                                 <input id="tx-file-input" type="file" accept="application/pdf,image/*" class="hidden">
                             </label>
-                            <label class="touch-target px-3 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <label class="touch-target px-3 py-2.5 rounded-xl theme-surface border theme-accent-text text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
                                 <span>📷 Hacer Foto</span>
                                 <input id="tx-camera-input" type="file" accept="image/*" capture="environment" class="hidden">
                             </label>
@@ -564,14 +717,14 @@
                     </div>
 
                     <!-- Vista previa archivo adjunto -->
-                    <div id="tx-attachment-preview" class="hidden bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between gap-2">
+                    <div id="tx-attachment-preview" class="hidden theme-surface rounded-xl p-2.5 border flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span id="tx-att-badge" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">PDF</span>
-                            <span id="tx-att-name" class="text-xs font-bold text-slate-800 truncate">factura.pdf</span>
+                            <span id="tx-att-badge" class="px-2 py-0.5 rounded-lg theme-badge-green text-[10px] font-extrabold uppercase">PDF</span>
+                            <span id="tx-att-name" class="text-xs font-bold theme-text truncate">factura.pdf</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button id="btn-view-att-modal" type="button" class="touch-target px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">Ver</button>
-                            <button id="btn-remove-att" type="button" class="touch-target px-2 py-1 rounded-lg text-rose-600 text-xs font-bold">✕</button>
+                            <button id="btn-view-att-modal" type="button" class="touch-target px-2.5 py-1 rounded-lg theme-elevated theme-text text-xs font-bold">Ver</button>
+                            <button id="btn-remove-att" type="button" class="touch-target px-2 py-1 rounded-lg text-rose-500 text-xs font-bold">✕</button>
                         </div>
                     </div>
 
@@ -587,23 +740,23 @@
                 <!-- Importe y Fecha -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Importe (€)</label>
-                        <input id="tx-amount" type="text" inputmode="decimal" required placeholder="0,00" class="touch-target w-full px-3.5 py-3 rounded-2xl bg-slate-100 font-black text-lg text-slate-900 outline-none border border-transparent focus:border-emerald-600 focus:bg-white">
+                        <label class="block text-xs font-bold theme-subtext mb-1">Importe (€)</label>
+                        <input id="tx-amount" type="text" inputmode="decimal" required placeholder="0,00" class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-black text-lg outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
-                        <input id="tx-date" type="date" required class="touch-target w-full px-3 py-3 rounded-2xl bg-slate-100 font-bold text-slate-900 outline-none border border-transparent focus:border-emerald-600 focus:bg-white">
+                        <label class="block text-xs font-bold theme-subtext mb-1">Fecha</label>
+                        <input id="tx-date" type="date" required class="touch-target w-full px-3 py-3 rounded-2xl theme-input font-bold outline-none">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Concepto</label>
-                    <input id="tx-concept" type="text" required placeholder="Ej: Luz Iberdrola, Mercadona..." class="touch-target w-full px-3.5 py-3 rounded-2xl bg-slate-100 font-semibold text-slate-900 outline-none border border-transparent focus:border-emerald-600 focus:bg-white">
+                    <label class="block text-xs font-bold theme-subtext mb-1">Concepto</label>
+                    <input id="tx-concept" type="text" required placeholder="Ej: Luz Iberdrola, Mercadona..." class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-semibold outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
-                    <select id="tx-category" class="touch-target w-full px-3.5 py-3 rounded-2xl bg-slate-100 font-bold text-slate-900 outline-none border border-transparent focus:border-emerald-600 focus:bg-white">
+                    <label class="block text-xs font-bold theme-subtext mb-1">Categoría</label>
+                    <select id="tx-category" class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-bold outline-none">
                         <option value="Vivienda">🏠 Vivienda</option>
                         <option value="Alimentación">🛒 Alimentación</option>
                         <option value="Transporte">🚗 Transporte</option>
@@ -615,47 +768,47 @@
                 </div>
 
                 <!-- Desglose Técnico de Factura (rellenado por IA o manual) -->
-                <details id="tx-invoice-details" class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
-                    <summary class="text-xs font-extrabold cursor-pointer text-slate-700 py-1">
+                <details id="tx-invoice-details" class="rounded-2xl theme-elevated border p-3">
+                    <summary class="text-xs font-extrabold cursor-pointer theme-text py-1">
                         Detalle de factura (kWh, tarifa, días)
                     </summary>
                     <div class="grid grid-cols-2 gap-2 mt-2.5">
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Comercio / Proveedor</label>
-                            <input id="inv-provider" type="text" placeholder="Iberdrola" class="touch-target w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold">
+                            <label class="block text-[11px] font-bold theme-subtext mb-1">Comercio / Proveedor</label>
+                            <input id="inv-provider" type="text" placeholder="Iberdrola" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Días facturados</label>
-                            <input id="inv-days" type="text" inputmode="numeric" placeholder="30" class="touch-target w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold">
+                            <label class="block text-[11px] font-bold theme-subtext mb-1">Días facturados</label>
+                            <input id="inv-days" type="text" inputmode="numeric" placeholder="30" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Consumo</label>
-                            <input id="inv-usage" type="text" inputmode="decimal" placeholder="280" class="touch-target w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold">
+                            <label class="block text-[11px] font-bold theme-subtext mb-1">Consumo</label>
+                            <input id="inv-usage" type="text" inputmode="decimal" placeholder="280" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Unidad (kWh/m³)</label>
-                            <input id="inv-unit" type="text" placeholder="kWh" class="touch-target w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold">
+                            <label class="block text-[11px] font-bold theme-subtext mb-1">Unidad (kWh/m³)</label>
+                            <input id="inv-unit" type="text" placeholder="kWh" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Tarifa (€/ud)</label>
-                            <input id="inv-unit-price" type="text" inputmode="decimal" placeholder="0,19" class="touch-target w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold">
+                            <label class="block text-[11px] font-bold theme-subtext mb-1">Tarifa (€/ud)</label>
+                            <input id="inv-unit-price" type="text" inputmode="decimal" placeholder="0,19" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Coste fijo (€)</label>
-                            <input id="inv-fixed" type="text" inputmode="decimal" placeholder="18,50" class="touch-target w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold">
+                            <label class="block text-[11px] font-bold theme-subtext mb-1">Coste fijo (€)</label>
+                            <input id="inv-fixed" type="text" inputmode="decimal" placeholder="18,50" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
                         <div class="col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Notas clave de la factura</label>
-                            <textarea id="inv-notes" rows="2" placeholder="Subida tarifa o compra puntual..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold"></textarea>
+                            <label class="block text-[11px] font-bold theme-subtext mb-1">Notas clave de la factura</label>
+                            <textarea id="inv-notes" rows="2" placeholder="Subida tarifa o compra puntual..." class="w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold"></textarea>
                         </div>
                     </div>
                 </details>
 
                 <div class="flex items-center gap-2 pt-1">
-                    <button id="btn-delete-tx" type="button" class="hidden touch-target px-4 py-3.5 rounded-2xl bg-rose-50 text-rose-600 text-sm font-extrabold">
+                    <button id="btn-delete-tx" type="button" class="hidden touch-target px-4 py-3.5 rounded-2xl theme-badge-red text-sm font-extrabold">
                         Borrar
                     </button>
-                    <button type="submit" class="touch-target flex-1 py-3.5 rounded-2xl bg-emerald-600 active:bg-emerald-700 text-white text-base font-extrabold shadow-md shadow-emerald-700/20">
+                    <button type="submit" class="touch-target flex-1 py-3.5 rounded-2xl bg-emerald-600 active:bg-emerald-700 text-white text-base font-extrabold shadow-md shadow-emerald-900/20">
                         Guardar
                     </button>
                 </div>
@@ -666,25 +819,25 @@
     <!-- ================= MODAL VISOR DE FACTURA ADJUNTA ================= -->
     <div id="modal-viewer" class="hidden bottom-sheet-backdrop">
         <div class="bottom-sheet-panel">
-            <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto mt-2.5 mb-1 shrink-0"></div>
-            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
-                <h3 id="viewer-title" class="text-sm font-extrabold text-slate-900 truncate">Factura adjunta</h3>
+            <div class="w-10 h-1.5 rounded-full bg-slate-400/50 mx-auto mt-2.5 mb-1 shrink-0"></div>
+            <div class="px-4 py-3 border-b theme-border flex items-center justify-between gap-2">
+                <h3 id="viewer-title" class="text-sm font-extrabold theme-text truncate">Factura adjunta</h3>
                 <div class="flex items-center gap-2 shrink-0">
                     <a id="viewer-download" href="#" download="factura" class="touch-target px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center">Descargar</a>
-                    <button id="btn-close-viewer" type="button" class="touch-target w-10 h-10 rounded-full bg-slate-100 font-bold text-slate-700">✕</button>
+                    <button id="btn-close-viewer" type="button" class="touch-target w-10 h-10 rounded-full theme-elevated font-bold theme-text">✕</button>
                 </div>
             </div>
-            <div id="viewer-body" class="p-4 flex-1 overflow-auto flex items-center justify-center bg-slate-100 min-h-[300px]"></div>
+            <div id="viewer-body" class="p-4 flex-1 overflow-auto flex items-center justify-center theme-elevated min-h-[300px]"></div>
         </div>
     </div>
 
     <!-- ================= MODAL CONFIRMACIÓN SEGURA ================= -->
-    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-[380px] rounded-3xl p-5 shadow-2xl space-y-4">
-            <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">¿Confirmar?</h3>
-            <p id="confirm-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="theme-surface border w-full max-w-[380px] rounded-3xl p-5 shadow-2xl space-y-4">
+            <h3 id="confirm-title" class="text-base font-extrabold theme-text">¿Confirmar?</h3>
+            <p id="confirm-desc" class="text-xs theme-subtext leading-relaxed"></p>
             <div class="grid grid-cols-2 gap-2 pt-1">
-                <button id="btn-confirm-cancel" type="button" class="touch-target py-3 rounded-2xl bg-slate-100 text-slate-700 text-sm font-bold">Cancelar</button>
+                <button id="btn-confirm-cancel" type="button" class="touch-target py-3 rounded-2xl theme-elevated border theme-text text-sm font-bold">Cancelar</button>
                 <button id="btn-confirm-ok" type="button" class="touch-target py-3 rounded-2xl bg-rose-600 text-white text-sm font-extrabold">Sí, borrar</button>
             </div>
         </div>
@@ -699,7 +852,7 @@
         const GEMINI_MODEL = "gemini-3-flash-preview";
 
         const CATEGORIES = {
-            "Vivienda":     { icon: "🏠", color: "#059669" },
+            "Vivienda":     { icon: "🏠", color: "#10b981" },
             "Alimentación": { icon: "🛒", color: "#0ea5e9" },
             "Transporte":   { icon: "🚗", color: "#f59e0b" },
             "Suministros":  { icon: "⚡", color: "#6366f1" },
@@ -723,6 +876,65 @@
         function storageSet(k, v) {
             ramKV[k] = String(v);
             try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+        }
+
+        // ---------------- GESTIÓN TEMA CLARO / OSCURO + SISTEMA MÓVIL ----------------
+        const KEY_THEME = "mis_gastos_theme_v1";
+        const systemDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+        function getThemePreference() {
+            const v = storageGet(KEY_THEME);
+            return (v === "light" || v === "dark" || v === "system") ? v : "system";
+        }
+
+        function applyTheme(pref) {
+            const mode = pref || getThemePreference();
+            const sysDark = systemDarkQuery ? systemDarkQuery.matches : false;
+            const isDark = mode === "dark" || (mode === "system" && sysDark);
+
+            document.documentElement.classList.toggle("dark", isDark);
+
+            const metaTheme = document.getElementById("meta-theme-color");
+            if (metaTheme) {
+                metaTheme.setAttribute("content", isDark ? "#0b1120" : "#f3f5f8");
+            }
+
+            const headerIcon = document.getElementById("header-theme-icon");
+            if (headerIcon) {
+                headerIcon.textContent = mode === "system" ? "🌓" : (isDark ? "🌙" : "☀️");
+            }
+
+            const badge = document.getElementById("theme-status-badge");
+            if (badge) {
+                badge.textContent = mode === "system"
+                    ? (isDark ? "Sistema (Oscuro)" : "Sistema (Claro)")
+                    : (mode === "dark" ? "Oscuro fijo" : "Claro fijo");
+            }
+
+            document.querySelectorAll(".theme-choice-btn").forEach(btn => {
+                const active = btn.getAttribute("data-theme-choice") === mode;
+                btn.className = active
+                    ? "theme-choice-btn touch-target py-2.5 px-2 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 theme-surface border theme-accent-text shadow-2xs transition"
+                    : "theme-choice-btn touch-target py-2.5 px-2 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-0.5 theme-subtext transition";
+            });
+        }
+
+        function setThemePreference(mode) {
+            storageSet(KEY_THEME, mode);
+            applyTheme(mode);
+        }
+
+        if (systemDarkQuery) {
+            const onSystemThemeChange = function () {
+                if (getThemePreference() === "system") {
+                    applyTheme("system");
+                }
+            };
+            if (systemDarkQuery.addEventListener) {
+                systemDarkQuery.addEventListener("change", onSystemThemeChange);
+            } else if (systemDarkQuery.addListener) {
+                systemDarkQuery.addListener(onSystemThemeChange);
+            }
         }
 
         function openFilesDB() {
@@ -1003,10 +1215,10 @@
             cLabel.textContent = "Total Gasto";
             cVal.textContent = formatEUR(totalExpense);
 
-            const bg = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="#e2e8f0" stroke-width="5.5"></circle>`;
+            const bg = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="var(--donut-track)" stroke-width="5.5"></circle>`;
             if (totalExpense <= 0) {
                 svg.innerHTML = bg;
-                legend.innerHTML = `<p class="text-xs text-center text-slate-400 py-2">Sin gastos registrados este mes</p>`;
+                legend.innerHTML = `<p class="text-xs text-center theme-muted py-2">Sin gastos registrados este mes</p>`;
                 return;
             }
 
@@ -1030,13 +1242,13 @@
                 rows += `
                     <div class="space-y-1 cursor-pointer" data-cat="${esc(cat)}" data-val="${esc(formatEUR(amt))} (${pct.toFixed(0)}%)">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-slate-800 flex items-center gap-1.5">
+                            <span class="font-bold theme-text flex items-center gap-1.5">
                                 <span class="w-2.5 h-2.5 rounded-full" style="background:${info.color}"></span>
                                 ${info.icon} ${esc(cat)}
                             </span>
-                            <span class="font-extrabold text-slate-900">${formatEUR(amt)} <span class="text-slate-400 font-semibold">(${pct.toFixed(0)}%)</span></span>
+                            <span class="font-extrabold theme-text">${formatEUR(amt)} <span class="theme-muted font-semibold">(${pct.toFixed(0)}%)</span></span>
                         </div>
-                        <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="w-full h-1.5 rounded-full theme-elevated overflow-hidden">
                             <div class="h-full rounded-full" style="width:${pct.toFixed(1)}%; background:${info.color}"></div>
                         </div>
                     </div>`;
@@ -1072,9 +1284,9 @@
             const d = currE - prevE;
             const pct = ((Math.abs(d) / prevE) * 100).toFixed(1).replace(".", ",");
             if (d > 0) {
-                el.innerHTML = `<span class="text-rose-600">+${formatEUR(d)} (+${pct}%)</span> vs ${esc(formatMonth(prevM))}`;
+                el.innerHTML = `<span class="text-rose-500">+${formatEUR(d)} (+${pct}%)</span> vs ${esc(formatMonth(prevM))}`;
             } else if (d < 0) {
-                el.innerHTML = `<span class="text-emerald-700">-${formatEUR(Math.abs(d))} (-${pct}%)</span> vs ${esc(formatMonth(prevM))}`;
+                el.innerHTML = `<span class="theme-accent-text">-${formatEUR(Math.abs(d))} (-${pct}%)</span> vs ${esc(formatMonth(prevM))}`;
             } else {
                 el.textContent = `Igual que en ${formatMonth(prevM)}`;
             }
@@ -1084,34 +1296,34 @@
             const cat = CATEGORIES[tx.category] || CATEGORIES["Otros"];
             const isExp = tx.type === "expense";
             const attBtn = tx.attachmentId
-                ? `<button type="button" data-view-att="${esc(tx.attachmentId)}" data-att-title="${esc(tx.concept)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">📎 Factura</button>`
+                ? `<button type="button" data-view-att="${esc(tx.attachmentId)}" data-att-title="${esc(tx.concept)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg theme-accent-soft border text-[11px] font-extrabold">📎 Factura</button>`
                 : "";
 
             return `
-                <div class="rounded-2xl bg-white border border-slate-200/90 p-3.5 shadow-2xs space-y-2.5">
+                <div class="rounded-2xl theme-surface border p-3.5 shadow-2xs space-y-2.5">
                     <div class="flex items-center justify-between gap-2.5">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1" data-edit-id="${esc(tx.id)}">
-                            <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0" style="background:${cat.color}18">
+                            <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0" style="background:${cat.color}22">
                                 ${isExp ? cat.icon : "💶"}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <p class="text-sm font-extrabold text-slate-900 truncate">${esc(tx.concept)}</p>
+                                <p class="text-sm font-extrabold theme-text truncate">${esc(tx.concept)}</p>
                                 <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                                    <span class="text-[11px] font-semibold text-slate-500">${esc(tx.date)} · ${esc(tx.category)}</span>
+                                    <span class="text-[11px] font-semibold theme-subtext">${esc(tx.date)} · ${esc(tx.category)}</span>
                                     ${attBtn}
                                 </div>
                             </div>
                         </div>
                         <div class="text-right shrink-0" data-edit-id="${esc(tx.id)}">
-                            <p class="text-sm font-black ${isExp ? 'text-rose-600' : 'text-emerald-600'}">
+                            <p class="text-sm font-black ${isExp ? 'text-rose-500' : 'theme-accent-text'}">
                                 ${isExp ? "-" : "+"}${formatEUR(tx.amount)}
                             </p>
                         </div>
                     </div>
                     ${showActions ? `
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-                        <button type="button" data-edit-id="${esc(tx.id)}" class="touch-target py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Editar</button>
-                        <button type="button" data-del-id="${esc(tx.id)}" class="touch-target py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold">Eliminar</button>
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t theme-border">
+                        <button type="button" data-edit-id="${esc(tx.id)}" class="touch-target py-2 rounded-xl theme-elevated theme-text text-xs font-extrabold">Editar</button>
+                        <button type="button" data-del-id="${esc(tx.id)}" class="touch-target py-2 rounded-xl theme-badge-red text-xs font-extrabold">Eliminar</button>
                     </div>` : ""}
                 </div>`;
         }
@@ -1144,7 +1356,7 @@
         function renderRecent(list) {
             const el = document.getElementById("recent-list");
             if (!list.length) {
-                el.innerHTML = `<p class="text-xs text-center text-slate-400 py-5">Pulsa el botón <strong>+</strong> inferior para añadir un gasto o subir una factura.</p>`;
+                el.innerHTML = `<p class="text-xs text-center theme-muted py-5">Pulsa el botón <strong>+</strong> inferior para añadir un gasto o subir una factura.</p>`;
                 return;
             }
             el.innerHTML = list.slice(0, 5).map(t => buildCardHTML(t, false)).join("");
@@ -1168,7 +1380,7 @@
             document.getElementById("filtered-count").textContent = `${filtered.length} movimiento${filtered.length === 1 ? "" : "s"}`;
             const el = document.getElementById("full-movements-list");
             if (!filtered.length) {
-                el.innerHTML = `<p class="text-xs text-center text-slate-400 py-8">No hay movimientos con este filtro.</p>`;
+                el.innerHTML = `<p class="text-xs text-center theme-muted py-8">No hay movimientos con este filtro.</p>`;
                 return;
             }
             el.innerHTML = filtered.map(t => buildCardHTML(t, true)).join("");
@@ -1192,17 +1404,17 @@
             const pct = sumB > 0 ? ((diff / sumB) * 100).toFixed(0) + "%" : "—";
 
             document.getElementById("cmp-summary-cards").innerHTML = `
-                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <span class="text-[10px] font-bold uppercase text-slate-400 block truncate">${esc(formatMonth(state.compareCurrent))}</span>
-                    <strong class="text-sm font-black text-slate-900">${formatEUR(sumC)}</strong>
+                <div class="p-2.5 rounded-2xl theme-elevated border">
+                    <span class="text-[10px] font-bold uppercase theme-muted block truncate">${esc(formatMonth(state.compareCurrent))}</span>
+                    <strong class="text-sm font-black theme-text">${formatEUR(sumC)}</strong>
                 </div>
-                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <span class="text-[10px] font-bold uppercase text-slate-400 block truncate">${esc(formatMonth(state.compareBase))}</span>
-                    <strong class="text-sm font-black text-slate-900">${formatEUR(sumB)}</strong>
+                <div class="p-2.5 rounded-2xl theme-elevated border">
+                    <span class="text-[10px] font-bold uppercase theme-muted block truncate">${esc(formatMonth(state.compareBase))}</span>
+                    <strong class="text-sm font-black theme-text">${formatEUR(sumB)}</strong>
                 </div>
-                <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <span class="text-[10px] font-bold uppercase text-slate-400 block">Variación</span>
-                    <strong class="text-sm font-black ${diff > 0 ? 'text-rose-600' : diff < 0 ? 'text-emerald-700' : 'text-slate-700'}">${diff > 0 ? "+" : ""}${formatEUR(diff)} (${pct})</strong>
+                <div class="p-2.5 rounded-2xl theme-elevated border">
+                    <span class="text-[10px] font-bold uppercase theme-muted block">Variación</span>
+                    <strong class="text-sm font-black ${diff > 0 ? 'text-rose-500' : diff < 0 ? 'theme-accent-text' : 'theme-subtext'}">${diff > 0 ? "+" : ""}${formatEUR(diff)} (${pct})</strong>
                 </div>
             `;
 
@@ -1221,7 +1433,7 @@
             const invEl = document.getElementById("cmp-invoices-list");
             const provList = Object.values(provMap);
             if (!provList.length) {
-                invEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Sube facturas en ambos meses para comparar consumo y tarifas aquí.</p>`;
+                invEl.innerHTML = `<p class="text-xs theme-muted text-center py-4">Sube facturas en ambos meses para comparar consumo y tarifas aquí.</p>`;
             } else {
                 invEl.innerHTML = provList.map(p => {
                     const cA = p.curr ? Number(p.curr.amount || 0) : 0;
@@ -1235,18 +1447,18 @@
                     if (cm.days || bm.days) tags.push(`Días: <b>${bm.days || "—"} → ${cm.days || "—"}</b>`);
 
                     return `
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="p-3.5 rounded-2xl theme-elevated border space-y-2">
                             <div class="flex items-center justify-between gap-2">
                                 <div>
-                                    <h4 class="text-sm font-extrabold text-slate-900">${esc(p.name)}</h4>
-                                    <p class="text-xs text-slate-500">${formatEUR(bA)} → <strong>${formatEUR(cA)}</strong></p>
+                                    <h4 class="text-sm font-extrabold theme-text">${esc(p.name)}</h4>
+                                    <p class="text-xs theme-subtext">${formatEUR(bA)} → <strong>${formatEUR(cA)}</strong></p>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${dA > 0 ? 'bg-rose-100 text-rose-700' : dA < 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                                <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${dA > 0 ? 'theme-badge-red' : dA < 0 ? 'theme-badge-green' : 'theme-surface theme-subtext'}">
                                     ${dA > 0 ? "+" : ""}${formatEUR(dA)}
                                 </span>
                             </div>
-                            ${tags.length ? `<div class="flex flex-wrap gap-1.5 text-[11px] text-slate-700">${tags.map(tg => `<span class="px-2 py-1 rounded-lg bg-white border border-slate-200">${tg}</span>`).join("")}</div>` : ""}
-                            ${cm.notes ? `<p class="text-xs text-emerald-800 font-medium">📌 ${esc(cm.notes)}</p>` : ""}
+                            ${tags.length ? `<div class="flex flex-wrap gap-1.5 text-[11px] theme-text">${tags.map(tg => `<span class="px-2 py-1 rounded-lg theme-surface border">${tg}</span>`).join("")}</div>` : ""}
+                            ${cm.notes ? `<p class="text-xs theme-accent-text font-medium">📌 ${esc(cm.notes)}</p>` : ""}
                         </div>`;
                 }).join("");
             }
@@ -1259,20 +1471,20 @@
                 const d = vC - vB;
                 const info = CATEGORIES[cat];
                 return `
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="flex items-center justify-between p-3 rounded-2xl theme-elevated border">
                         <div class="flex items-center gap-2">
                             <span>${info.icon}</span>
                             <div>
-                                <p class="text-xs font-extrabold text-slate-900">${esc(cat)}</p>
-                                <p class="text-[11px] text-slate-500">${formatEUR(vB)} → ${formatEUR(vC)}</p>
+                                <p class="text-xs font-extrabold theme-text">${esc(cat)}</p>
+                                <p class="text-[11px] theme-subtext">${formatEUR(vB)} → ${formatEUR(vC)}</p>
                             </div>
                         </div>
-                        <span class="text-xs font-extrabold ${d > 0 ? 'text-rose-600' : d < 0 ? 'text-emerald-700' : 'text-slate-400'}">
+                        <span class="text-xs font-extrabold ${d > 0 ? 'text-rose-500' : d < 0 ? 'theme-accent-text' : 'theme-muted'}">
                             ${d > 0 ? "+" : ""}${formatEUR(d)}
                         </span>
                     </div>`;
             }).filter(Boolean).join("");
-            document.getElementById("cmp-categories-list").innerHTML = catHTML || `<p class="text-xs text-slate-400 text-center py-3">Sin gastos para comparar.</p>`;
+            document.getElementById("cmp-categories-list").innerHTML = catHTML || `<p class="text-xs theme-muted text-center py-3">Sin gastos para comparar.</p>`;
         }
 
         // ---------------- MODAL MOVIMIENTO + FACTURAS ----------------
@@ -1283,13 +1495,13 @@
             const up = document.getElementById("invoice-upload-section");
             const det = document.getElementById("tx-invoice-details");
             if (type === "expense") {
-                bE.className = "touch-target py-2.5 rounded-xl text-sm font-extrabold bg-white text-rose-600 shadow-2xs";
-                bI.className = "touch-target py-2.5 rounded-xl text-sm font-extrabold text-slate-500";
+                bE.className = "touch-target py-2.5 rounded-xl text-sm font-extrabold theme-surface text-rose-500 shadow-2xs";
+                bI.className = "touch-target py-2.5 rounded-xl text-sm font-extrabold theme-subtext";
                 up.classList.remove("hidden");
                 det.classList.remove("hidden");
             } else {
-                bI.className = "touch-target py-2.5 rounded-xl text-sm font-extrabold bg-white text-emerald-600 shadow-2xs";
-                bE.className = "touch-target py-2.5 rounded-xl text-sm font-extrabold text-slate-500";
+                bI.className = "touch-target py-2.5 rounded-xl text-sm font-extrabold theme-surface theme-accent-text shadow-2xs";
+                bE.className = "touch-target py-2.5 rounded-xl text-sm font-extrabold theme-subtext";
                 up.classList.add("hidden");
                 det.classList.add("hidden");
             }
@@ -1601,8 +1813,8 @@
             document.querySelectorAll(".nav-btn").forEach(btn => {
                 const active = btn.getAttribute("data-nav") === tab;
                 btn.className = active
-                    ? "nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-emerald-700 font-extrabold"
-                    : "nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold";
+                    ? "nav-btn touch-target flex flex-col items-center justify-center gap-0.5 theme-accent-text font-extrabold"
+                    : "nav-btn touch-target flex flex-col items-center justify-center gap-0.5 theme-subtext font-semibold";
             });
             if (tab === "comparar") {
                 state.compareCurrent = state.selectedMonth;
@@ -1618,10 +1830,10 @@
             const b = document.getElementById("api-key-badge");
             if (saved) {
                 b.textContent = "Activa ✓";
-                b.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800";
+                b.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-badge-green";
             } else {
                 b.textContent = "Vista previa";
-                b.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600";
+                b.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-elevated theme-subtext";
             }
         }
 
@@ -1640,6 +1852,22 @@
         function bindEvents() {
             document.querySelectorAll("[data-nav]").forEach(btn => {
                 btn.addEventListener("click", () => switchTab(btn.getAttribute("data-nav")));
+            });
+
+            // Selector de Tema Claro / Oscuro / Sistema
+            document.querySelectorAll(".theme-choice-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const choice = btn.getAttribute("data-theme-choice");
+                    setThemePreference(choice);
+                    toast(choice === "system" ? "Tema sincronizado con el móvil" : (choice === "dark" ? "Tema oscuro activado" : "Tema claro activado"));
+                });
+            });
+
+            document.getElementById("btn-header-theme").addEventListener("click", () => {
+                const curr = getThemePreference();
+                const next = curr === "system" ? "dark" : (curr === "dark" ? "light" : "system");
+                setThemePreference(next);
+                toast(next === "system" ? "Tema: Automático (Sistema)" : (next === "dark" ? "Tema: Oscuro" : "Tema: Claro"));
             });
 
             document.getElementById("btn-prev-month").addEventListener("click", () => {
@@ -1874,6 +2102,7 @@
         }
 
         function init() {
+            applyTheme(getThemePreference());
             loadState();
             refreshApiKeyBadge();
             bindEvents();
