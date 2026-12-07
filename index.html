@@ -7,12 +7,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Mis Gastos €">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta id="meta-theme-color" name="theme-color" content="#eff5f1">
-    <title>Mis Gastos € · Android Material 3</title>
+    <meta id="meta-theme-color" name="theme-color" content="#111413">
+    <title>Mis Gastos € · Google Pixel UI</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
 
     <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="app-favicon" rel="icon" type="image/png" href="">
@@ -77,8 +77,8 @@
                     description: "Control mensual de gastos en euros y comparador de facturas con IA",
                     display: "standalone",
                     orientation: "portrait",
-                    theme_color: "#006c4c",
-                    background_color: "#f6faf7",
+                    theme_color: "#111413",
+                    background_color: "#111413",
                     icons: [
                         { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
                         { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
@@ -95,16 +95,19 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Estilos Android Material Design 3 (Material You) · Tonal Surfaces + Ripple -->
+    <!-- Estilos Google Pixel UI (Material You OLED) · Tonal Surfaces + Ripple -->
     <style>
         :root {
-            --bg-outer: #e4ece7;
-            --bg-app: #f6faf7;
+            --bg-outer: #e9eeeb;
+            --bg-app: #f8faf9;
             --bg-surface: #ffffff;
-            --bg-surface-low: #eff5f1;
-            --bg-elevated: #e8f0eb;
-            --bg-surface-high: #e1eae4;
-            --bg-header: #eff5f1;
+            --bg-surface-low: #f0f4f2;
+            --bg-elevated: #e8eeeb;
+            --bg-surface-high: #dfe7e3;
+            --bg-header: #f8faf9;
+            --bg-nav: #f0f4f2;
+            --fab-bg: #171d1a;
+            --fab-fg: #89f8c7;
             --border-color: #c5d1ca;
             --border-subtle: #dbe5df;
             --text-primary: #171d1a;
@@ -127,9 +130,160 @@
             --badge-green-text: #005138;
             --ripple-color: rgba(0, 108, 76, 0.14);
             --shadow-shell: 0 4px 28px rgba(0, 33, 20, 0.08);
-            --md-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
-            --md-elevation-2: 0 3px 8px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
-            --md-elevation-3: 0 6px 16px rgba(0, 33, 20, 0.18), 0 2px 6px rgba(0, 0, 0, 0.10);
+            --md-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --md-elevation-2: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+            --md-elevation-3: 0 6px 18px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        html.dark {
+            color-scheme: dark;
+            --bg-outer: #080a09;
+            --bg-app: #111413;
+            --bg-surface: #191d1b;
+            --bg-surface-low: #141816;
+            --bg-elevated: #202523;
+            --bg-surface-high: #282e2b;
+            --bg-header: #111413;
+            --bg-nav: #111413;
+            --fab-bg: #202523;
+            --fab-fg: #89f8c7;
+            --border-color: #3a423e;
+            --border-subtle: #252b28;
+            --text-primary: #e3e8e5;
+            --text-secondary: #bcc6c0;
+            --text-muted: #86908b;
+            --accent: #6cdbac;
+            --accent-hover: #89f8c7;
+            --on-accent: #003826;
+            --primary-container: #005138;
+            --on-primary-container: #89f8c7;
+            --secondary-container: #2c3f36;
+            --on-secondary-container: #d3ede0;
+            --accent-soft: #182b23;
+            --accent-soft-border: #29493b;
+            --accent-soft-text: #89f8c7;
+            --donut-track: #252b28;
+            --badge-red-bg: #93000a;
+            --badge-red-text: #ffdad6;
+            --badge-green-bg: #005138;
+            --badge-green-text: #89f8c7;
+            --ripple-color: rgba(108, 219, 172, 0.18);
+            --shadow-shell: 0 0 44px rgba(0, 0, 0, 0.75);
+            --md-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.4);
+            --md-elevation-2: 0 4px 12px rgba(0, 0, 0, 0.48);
+            --md-elevation-3: 0 6px 20px rgba(0, 0, 0, 0.65);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-outer);
+            color: var(--text-primary);
+            font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+            letter-spacing: 0.01em;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        h1, h2, h3, h4, #kpi-balance, #kpi-income, #kpi-expense, #donut-center-value {
+            font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, sans-serif;
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 500px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background-color: var(--bg-app);
+            padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px));
+            position: relative;
+            box-shadow: var(--shadow-shell);
+            transition: background-color 0.2s ease;
+        }
+        /* Pixel Top App Bar */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            padding-top: max(10px, env(safe-area-inset-top, 10px));
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background-color 0.2s ease;
+        }
+        /* Pixel Navigation Bar Oscura (absorbe la barra de gestos de Android) */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 500px;
+            z-index: 40;
+            background-color: var(--bg-nav);
+            border-top: 1px solid var(--border-subtle);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.12);
+        }
+        .m3-nav-pill {
+            width: 62px;
+            height: 32px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+        .m3-nav-active .m3-nav-pill {
+            background-color: var(--secondary-container);
+            color: var(--on-secondary-container);
+        }
+        .m3-nav-active span.m3-nav-label {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        .m3-nav-inactive .m3-nav-pill {
+            background-color: transparent;
+            color: var(--text-secondary);
+        }
+        .m3-nav-inactive span.m3-nav-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Pixel Squircle FAB Oscuro (18dp corner radius) */
+        .m3-fab {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            background-color: var(--fab-bg);
+            color: var(--fab-fg);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--md-elevation-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.16s ease;
+        }
+        .m3-fab:active {
+            transform: scale(0.94);
+        }
+
+        /* Google Wallet Style Hero Card para Pixel 10 Pro XL */
+        .m3-hero-card {
+            background: linear-gradient(150deg, #006c4c 0%, #004d36 100%);
+            color: #ffffff;
+            border-radius: 28px;
+            box-shadow: var(--md-elevation-2);
+        }
+        html.dark .m3-hero-card {
+            background: linear-gradient(155deg, #182c24 0%, #131c18 100%);
+            color: #e6fff3;
+            border: 1px solid rgba(137, 248, 199, 0.24);
         }
 
         html.dark {
@@ -401,7 +555,7 @@
         }
         .bottom-sheet-panel {
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
             max-height: 92dvh;
             background-color: var(--bg-surface-low);
             color: var(--text-primary);
@@ -438,7 +592,7 @@
                 }
                 var metaTheme = document.getElementById("meta-theme-color");
                 if (metaTheme) {
-                    metaTheme.setAttribute("content", isDark ? "#171d1a" : "#eff5f1");
+                    metaTheme.setAttribute("content", isDark ? "#111413" : "#f0f4f2");
                 }
             } catch (e) {}
         })();
@@ -470,7 +624,7 @@
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-[20px] font-bold tracking-tight theme-text leading-tight truncate">Mis Gastos</h1>
-                        <p class="text-[11px] font-medium theme-accent-text leading-tight">Android Material You · Facturas IA</p>
+                        <p class="text-[11px] font-medium theme-accent-text leading-tight">Pixel 10 Pro XL · Facturas IA</p>
                     </div>
                 </div>
 
@@ -1127,7 +1281,7 @@
 
             const metaTheme = document.getElementById("meta-theme-color");
             if (metaTheme) {
-                metaTheme.setAttribute("content", isDark ? "#171d1a" : "#eff5f1");
+                metaTheme.setAttribute("content", isDark ? "#111413" : "#f0f4f2");
             }
 
             const headerIcon = document.getElementById("header-theme-icon");
