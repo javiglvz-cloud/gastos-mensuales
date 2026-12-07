@@ -1,19 +1,124 @@
-<!DOCTYPE html>
-<html lang="es" class="h-full antialiased">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>Mis Gastos · Control Mensual y Facturas IA</title>
+<title>Control de Gastos € · Mensual y Facturas IA</title>
 
-    <!-- Configuración PWA Móvil (Android + iOS) -->
-    <meta name="theme-color" id="meta-theme-color" content="#4f46e5">
+    <!-- Configuración PWA Móvil (Android + iOS) aislada por subcarpeta -->
+    <meta name="theme-color" id="meta-theme-color" content="#059669">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Mis Gastos">
+    <meta name="apple-mobile-web-app-title" content="Gastos €">
     <meta name="mobile-web-app-capable" content="yes">
-    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="app-favicon" rel="icon" type="image/png" href="">
     <link id="app-manifest" rel="manifest" href="">
+
+    <!-- Script síncrono en <head> para aislar el icono y manifiesto PWA en GitHub Pages -->
+    <script>
+        (function () {
+            try {
+                function buildEmeraldEuroIcon(size) {
+                    var c = document.createElement("canvas");
+                    c.width = size;
+                    c.height = size;
+                    var ctx = c.getContext("2d");
+                    if (!ctx) return "";
+
+                    // Fondo degradado verde esmeralda (#059669 a #047857)
+                    var grad = ctx.createLinearGradient(0, 0, size, size);
+                    grad.addColorStop(0, "#059669");
+                    grad.addColorStop(1, "#047857");
+                    ctx.fillStyle = grad;
+
+                    var r = Math.round(size * 0.22);
+                    ctx.beginPath();
+                    if (ctx.roundRect) {
+                        ctx.roundRect(0, 0, size, size, r);
+                    } else {
+                        ctx.rect(0, 0, size, size);
+                    }
+                    ctx.fill();
+
+                    // Detalle sutil de cartera/gráfico minimalista en blanco translúcido
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+                    var pad = Math.round(size * 0.14);
+                    var cardH = Math.round(size * 0.28);
+                    ctx.beginPath();
+                    if (ctx.roundRect) {
+                        ctx.roundRect(pad, size - pad - cardH, size - pad * 2, cardH, Math.round(size * 0.08));
+                    } else {
+                        ctx.rect(pad, size - pad - cardH, size - pad * 2, cardH);
+                    }
+                    ctx.fill();
+
+                    // Barras ascendentes minimalistas en la parte inferior
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+                    var barW = Math.round(size * 0.08);
+                    var gap = Math.round(size * 0.05);
+                    var startX = Math.round(size * 0.28);
+                    var baseY = size - pad - Math.round(size * 0.05);
+                    [0.09, 0.14, 0.19].forEach(function (hRatio, idx) {
+                        var bh = Math.round(size * hRatio);
+                        ctx.fillRect(startX + idx * (barW + gap), baseY - bh, barW, bh);
+                    });
+
+                    // Símbolo € destacado en dorado brillante con borde blanco suave
+                    ctx.save();
+                    ctx.font = "900 " + Math.round(size * 0.50) + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+                    ctx.shadowBlur = Math.round(size * 0.04);
+                    ctx.shadowOffsetY = Math.round(size * 0.02);
+
+                    var euroGrad = ctx.createLinearGradient(0, size * 0.18, 0, size * 0.68);
+                    euroGrad.addColorStop(0, "#ffffff");
+                    euroGrad.addColorStop(0.55, "#fef08a");
+                    euroGrad.addColorStop(1, "#facc15");
+                    ctx.fillStyle = euroGrad;
+                    ctx.fillText("€", size * 0.50, size * 0.43);
+                    ctx.restore();
+
+                    return c.toDataURL("image/png");
+                }
+
+                var icon180 = buildEmeraldEuroIcon(180);
+                var icon192 = buildEmeraldEuroIcon(192);
+                var icon512 = buildEmeraldEuroIcon(512);
+
+                if (icon180) {
+                    var appleLink = document.getElementById("apple-touch-icon");
+                    if (appleLink) appleLink.setAttribute("href", icon180);
+                }
+                if (icon192) {
+                    var favLink = document.getElementById("app-favicon");
+                    if (favLink) favLink.setAttribute("href", icon192);
+                }
+
+                var pathOnly = window.location.pathname || "/";
+                var scopePath = pathOnly.replace(/[^/]*$/, "");
+                if (!scopePath) scopePath = "/";
+
+                var manifestObj = {
+                    id: pathOnly,
+                    scope: scopePath,
+                    start_url: window.location.href,
+                    name: "Control de Gastos €",
+                    short_name: "Gastos €",
+                    description: "Gestión mensual en euros, escáner de facturas PDF/foto y comparador con IA",
+                    display: "standalone",
+                    orientation: "portrait",
+                    theme_color: "#059669",
+                    background_color: "#f8fafc",
+                    icons: [
+                        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+                        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                    ]
+                };
+
+                var manifestDataUrl = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+                var manifestLink = document.getElementById("app-manifest");
+                if (manifestLink) manifestLink.setAttribute("href", manifestDataUrl);
+            } catch (err) {}
+        })();
+    </script>
 
     <!-- Tailwind CSS con respaldo crítico inline por si la red tarda o falla -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -385,6 +490,26 @@
                         Restaurar Copia (.JSON)
                         <input id="input-import-json" type="file" accept="application/json,.json" class="hidden">
                     </label>
+                </div>
+            </div>
+
+            <!-- Clave API de Gemini para lector de facturas IA en GitHub Pages -->
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-base font-extrabold">Lector de Facturas IA (Gemini API Key)</h2>
+                    <span id="api-key-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Modo Vista Previa</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Si usas esta app desde <strong>GitHub Pages</strong>, pega aquí tu clave gratuita de <strong>Google AI Studio</strong> (<code>aistudio.google.com</code>) para activar el escáner automático de facturas PDF/foto y el diagnóstico comparativo entre meses. Se guarda solo en tu móvil.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                    <input id="input-gemini-key" type="password" autocomplete="off" placeholder="Pega tu clave AIzaSy... (opcional)" class="flex-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 text-xs font-semibold outline-none">
+                    <button id="btn-save-gemini-key" type="button" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">
+                        Guardar clave
+                    </button>
+                    <button id="btn-clear-gemini-key" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold shrink-0">
+                        Borrar
+                    </button>
                 </div>
             </div>
 
@@ -849,6 +974,28 @@
         const STORAGE_KEY_TX = "mis_gastos_pwa_tx_v2";
         const STORAGE_KEY_DEMO = "mis_gastos_pwa_is_demo_v2";
         const STORAGE_KEY_THEME = "mis_gastos_pwa_theme_v2";
+        const STORAGE_KEY_GEMINI = "mis_gastos_pwa_gemini_key_v1";
+
+        function getActiveGeminiKey() {
+            const custom = (safeStorageGet(STORAGE_KEY_GEMINI) || "").trim();
+            return custom || apiKey;
+        }
+
+        function updateGeminiKeyUI() {
+            const saved = (safeStorageGet(STORAGE_KEY_GEMINI) || "").trim();
+            const inp = document.getElementById("input-gemini-key");
+            const badge = document.getElementById("api-key-status-badge");
+            if (inp) inp.value = saved;
+            if (badge) {
+                if (saved) {
+                    badge.textContent = "Clave propia activa ✓";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300";
+                } else {
+                    badge.textContent = "Modo Vista Previa";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
+                }
+            }
+        }
 
         const monthsInit = getCurrAndPrevMonths();
         let state = {
@@ -1465,7 +1612,8 @@
 
         // ---------------- INTEGRACIÓN GEMINI API CON REINTENTOS EXPONENCIALES ----------------
         async function callGeminiWithRetry(payload) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            const activeKey = getActiveGeminiKey();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(activeKey)}`;
             const delays = [1000, 2000, 4000];
 
             for (let attempt = 0; attempt <= delays.length; attempt++) {
@@ -1478,12 +1626,18 @@
                     if (res.ok) {
                         return await res.json();
                     }
+                    if ((res.status === 400 || res.status === 401 || res.status === 403) && !activeKey) {
+                        const err = new Error("MISSING_KEY");
+                        err.code = "MISSING_KEY";
+                        throw err;
+                    }
                     if (attempt < delays.length && (res.status === 429 || res.status >= 500)) {
                         await new Promise(r => setTimeout(r, delays[attempt]));
                         continue;
                     }
                     throw new Error("Respuesta no válida del servicio IA");
                 } catch (err) {
+                    if (err && err.code === "MISSING_KEY") throw err;
                     if (attempt < delays.length) {
                         await new Promise(r => setTimeout(r, delays[attempt]));
                         continue;
@@ -1598,7 +1752,11 @@
                 document.getElementById("tx-invoice-details").open = true;
                 showToast("Datos extraídos automáticamente con IA", false);
             } catch (err) {
-                showToast("No se pudo analizar con IA ahora. Puedes rellenar manualmente.", true);
+                if (err && err.code === "MISSING_KEY") {
+                    showToast("Para usar IA en GitHub Pages, pega tu clave gratuita de Gemini en Ajustes.", true);
+                } else {
+                    showToast("No se pudo analizar con IA ahora. Puedes rellenar manualmente.", true);
+                }
             } finally {
                 btn.disabled = false;
                 label.textContent = "Analizar factura con IA y rellenar datos";
@@ -1670,13 +1828,17 @@ Explica de forma directa, clara y bien estructurada con viñetas breves:
                 const closeBtn = document.getElementById("btn-close-ai-box");
                 if (closeBtn) closeBtn.onclick = () => box.classList.add("hidden");
             } catch (err) {
-                // Respaldo analítico local instantáneo por si el usuario está sin cobertura móvil (offline)
+                // Respaldo analítico local instantáneo por si el usuario está sin cobertura móvil o sin API Key en GitHub Pages
                 const sumC = currTx.reduce((s, t) => s + Number(t.amount || 0), 0);
                 const sumB = baseTx.reduce((s, t) => s + Number(t.amount || 0), 0);
                 const diff = sumC - sumB;
+                const keyHint = (err && err.code === "MISSING_KEY")
+                    ? `<p class="text-xs text-amber-700 dark:text-amber-300 mt-1">💡 Estás en un servidor externo (GitHub Pages): pega tu clave gratuita de Google AI Studio en <strong>Ajustes → Lector de Facturas IA</strong> para activar el análisis detallado con IA.</p>`
+                    : "";
                 box.innerHTML = `
-                    <p class="font-extrabold text-indigo-700 dark:text-indigo-300">Resumen automático local (modo sin conexión IA):</p>
-                    <p class="text-xs">La diferencia total entre ambos meses es de <strong>${diff > 0 ? "+" : ""}${formatEUR(diff)}</strong>. Revisa justo debajo las tarjetas de proveedores para comprobar la variación exacta de consumo, tarifa unitaria y días facturados.</p>`;
+                    <p class="font-extrabold text-indigo-700 dark:text-indigo-300">Resumen automático local:</p>
+                    <p class="text-xs">La diferencia total entre ambos meses es de <strong>${diff > 0 ? "+" : ""}${formatEUR(diff)}</strong>. Revisa justo debajo las tarjetas de proveedores para comprobar la variación exacta de consumo, tarifa unitaria y días facturados.</p>
+                    ${keyHint}`;
             } finally {
                 btn.disabled = false;
                 btnTxt.textContent = "Explicar con IA por qué he gastado más";
@@ -1714,43 +1876,6 @@ Explica de forma directa, clara y bien estructurada con viñetas breves:
 
         // ---------------- CONFIGURACIÓN PWA SEGURA (ICONOS + MANIFEST EN TRY/CATCH) ----------------
         function setupPWASafe() {
-            try {
-                const canvas = document.createElement("canvas");
-                canvas.width = 192;
-                canvas.height = 192;
-                const ctx = canvas.getContext("2d");
-                if (ctx) {
-                    const grad = ctx.createLinearGradient(0, 0, 192, 192);
-                    grad.addColorStop(0, "#4f46e5");
-                    grad.addColorStop(1, "#7c3aed");
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.roundRect ? ctx.roundRect(0, 0, 192, 192, 42) : ctx.rect(0, 0, 192, 192);
-                    ctx.fill();
-                    ctx.fillStyle = "#ffffff";
-                    ctx.font = "bold 88px Arial";
-                    ctx.textAlign = "center";
-                    ctx.textBaseline = "middle";
-                    ctx.fillText("€", 96, 100);
-
-                    const iconUrl = canvas.toDataURL("image/png");
-                    document.getElementById("apple-touch-icon").href = iconUrl;
-                    document.getElementById("app-favicon").href = iconUrl;
-
-                    const manifest = {
-                        name: "Mis Gastos Mensuales e IA Facturas",
-                        short_name: "Mis Gastos",
-                        start_url: "./",
-                        display: "standalone",
-                        background_color: "#0f172a",
-                        theme_color: "#4f46e5",
-                        icons: [{ src: iconUrl, sizes: "192x192", type: "image/png" }]
-                    };
-                    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-                    document.getElementById("app-manifest").href = URL.createObjectURL(blob);
-                }
-            } catch (e) {}
-
             try {
                 window.addEventListener("beforeinstallprompt", (e) => {
                     e.preventDefault();
@@ -2083,6 +2208,19 @@ Explica de forma directa, clara y bien estructurada con viñetas breves:
                 e.target.value = "";
             });
 
+            // Guardar / borrar Gemini API Key en Ajustes
+            document.getElementById("btn-save-gemini-key").addEventListener("click", () => {
+                const val = (document.getElementById("input-gemini-key").value || "").trim();
+                safeStorageSet(STORAGE_KEY_GEMINI, val);
+                updateGeminiKeyUI();
+                showToast(val ? "Clave API de Gemini guardada en tu dispositivo" : "Clave vacía: usando modo vista previa", false);
+            });
+            document.getElementById("btn-clear-gemini-key").addEventListener("click", () => {
+                safeStorageSet(STORAGE_KEY_GEMINI, "");
+                updateGeminiKeyUI();
+                showToast("Clave API eliminada", false);
+            });
+
             // Modal Instalación PWA
             document.getElementById("btn-open-install").addEventListener("click", () => {
                 document.getElementById("modal-install").classList.remove("hidden");
@@ -2109,6 +2247,7 @@ Explica de forma directa, clara y bien estructurada con viñetas breves:
         function bootstrap() {
             initTheme();
             loadInitialData();
+            updateGeminiKeyUI();
             bindEvents();
             renderAll();
             setupPWASafe();
