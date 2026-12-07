@@ -368,6 +368,19 @@
                     </svg>
                 </button>
             </div>
+
+            <!-- Selector Rápido de Cuenta (Todas / Cuenta Común / Cuenta Personal) -->
+            <div class="grid grid-cols-3 gap-1 theme-elevated rounded-2xl p-1 border" role="tablist" aria-label="Filtro de cuenta">
+                <button type="button" data-account-filter="all" class="acc-filter-btn touch-target py-2 px-1.5 rounded-xl text-xs font-extrabold theme-surface theme-accent-text shadow-2xs transition">
+                    Todas
+                </button>
+                <button type="button" data-account-filter="comun" class="acc-filter-btn touch-target py-2 px-1.5 rounded-xl text-xs font-bold theme-subtext transition">
+                    👥 Cuenta Común
+                </button>
+                <button type="button" data-account-filter="personal" class="acc-filter-btn touch-target py-2 px-1.5 rounded-xl text-xs font-bold theme-subtext transition">
+                    👤 Personal
+                </button>
+            </div>
         </header>
 
         <!-- Contenido Principal -->
@@ -376,7 +389,7 @@
             <!-- Aviso Compacto Datos Demo -->
             <div id="demo-banner" class="rounded-2xl theme-accent-soft border px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <p class="text-xs font-medium leading-snug">
-                    <strong class="font-extrabold">Modo ejemplo:</strong> 2 meses precargados con facturas de Iberdrola y Mercadona.
+                    <strong class="font-extrabold">Modo ejemplo:</strong> 2 meses con Cuenta Común y Personal precargados.
                 </p>
                 <button id="btn-banner-clear" type="button" class="touch-target px-3 py-1.5 rounded-xl theme-surface border theme-accent-text text-xs font-extrabold shrink-0">
                     Vaciar
@@ -389,8 +402,11 @@
                 <div class="rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white p-5 shadow-lg shadow-emerald-900/20 space-y-4">
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">Balance restante</p>
-                            <h2 id="kpi-balance" class="text-3xl font-black tracking-tight mt-0.5">936,10 €</h2>
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">Balance restante</p>
+                                <span id="kpi-account-pill" class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-extrabold text-white">Todas</span>
+                            </div>
+                            <h2 id="kpi-balance" class="text-3xl font-black tracking-tight mt-0.5">0,00 €</h2>
                         </div>
                         <button id="btn-hero-scan" type="button" class="touch-target px-3 py-2 rounded-2xl bg-white/15 active:bg-white/25 border border-white/25 text-xs font-extrabold flex items-center gap-1.5 shrink-0">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -482,6 +498,8 @@
                             <option value="Alimentación">🛒 Alimentación</option>
                             <option value="Transporte">🚗 Transporte</option>
                             <option value="Suministros">⚡ Suministros</option>
+                            <option value="Hijos / Educación">🎒 Hijos / Educación</option>
+                            <option value="Impuestos y Seguros">🛡️ Impuestos y Seguros</option>
                             <option value="Ocio">🎉 Ocio</option>
                             <option value="Ahorro">🐷 Ahorro</option>
                             <option value="Otros">📦 Otros</option>
@@ -700,6 +718,15 @@
                     <button type="button" id="type-btn-income" class="touch-target py-2.5 rounded-xl text-sm font-extrabold theme-subtext">↑ Ingreso</button>
                 </div>
 
+                <!-- Selector Cuenta Común / Cuenta Personal -->
+                <div>
+                    <label class="block text-xs font-bold theme-subtext mb-1">Cuenta asociada</label>
+                    <div class="grid grid-cols-2 gap-1.5 theme-elevated border p-1 rounded-2xl">
+                        <button type="button" id="acc-btn-comun" class="touch-target py-2.5 rounded-xl text-xs font-extrabold theme-surface theme-accent-text shadow-2xs">👥 Cuenta Común</button>
+                        <button type="button" id="acc-btn-personal" class="touch-target py-2.5 rounded-xl text-xs font-extrabold theme-subtext">👤 Cuenta Personal</button>
+                    </div>
+                </div>
+
                 <!-- Bloque Adjuntar Factura PDF o Foto + Lector IA -->
                 <div id="invoice-upload-section" class="rounded-2xl border-2 border-dashed theme-accent-soft p-3.5 space-y-2.5">
                     <div class="space-y-2">
@@ -761,6 +788,8 @@
                         <option value="Alimentación">🛒 Alimentación</option>
                         <option value="Transporte">🚗 Transporte</option>
                         <option value="Suministros">⚡ Suministros</option>
+                        <option value="Hijos / Educación">🎒 Hijos / Educación</option>
+                        <option value="Impuestos y Seguros">🛡️ Impuestos y Seguros</option>
                         <option value="Ocio">🎉 Ocio</option>
                         <option value="Ahorro">🐷 Ahorro</option>
                         <option value="Otros">📦 Otros</option>
@@ -852,13 +881,21 @@
         const GEMINI_MODEL = "gemini-3-flash-preview";
 
         const CATEGORIES = {
-            "Vivienda":     { icon: "🏠", color: "#10b981" },
-            "Alimentación": { icon: "🛒", color: "#0ea5e9" },
-            "Transporte":   { icon: "🚗", color: "#f59e0b" },
-            "Suministros":  { icon: "⚡", color: "#6366f1" },
-            "Ocio":         { icon: "🎉", color: "#ec4899" },
-            "Ahorro":       { icon: "🐷", color: "#8b5cf6" },
-            "Otros":        { icon: "📦", color: "#64748b" }
+            "Vivienda":            { icon: "🏠", color: "#10b981" },
+            "Alimentación":        { icon: "🛒", color: "#0ea5e9" },
+            "Transporte":          { icon: "🚗", color: "#f97316" },
+            "Suministros":         { icon: "⚡", color: "#6366f1" },
+            "Hijos / Educación":   { icon: "🎒", color: "#8b5cf6" },
+            "Impuestos y Seguros": { icon: "🛡️", color: "#d97706" },
+            "Ocio":                { icon: "🎉", color: "#ec4899" },
+            "Ahorro":              { icon: "🐷", color: "#14b8a6" },
+            "Otros":               { icon: "📦", color: "#64748b" }
+        };
+
+        const ACCOUNT_LABELS = {
+            "all": "Todas",
+            "comun": "Cuenta Común",
+            "personal": "Cuenta Personal"
         };
 
         const MONTH_NAMES = [
@@ -1040,48 +1077,66 @@
         function buildDemoData() {
             const { curr, prev } = getCurrAndPrevMonths();
             const demoFiles = [
-                { id: "demo_ib_prev", name: `Iberdrola_${prev}.svg`, mimeType: "image/svg+xml", dataUrl: makeDemoSvg("IBERDROLA CLIENTES", `${prev}-10`, "68,40 €", "Consumo: 210 kWh x 0,160 €/kWh (29 días)", "Potencia e impuestos: 34,80 €", "#0284c7") },
-                { id: "demo_ib_curr", name: `Iberdrola_${curr}.svg`, mimeType: "image/svg+xml", dataUrl: makeDemoSvg("IBERDROLA CLIENTES", `${curr}-11`, "114,90 €", "Consumo: 340 kWh x 0,225 €/kWh (33 días)", "Potencia e impuestos: 38,40 €", "#0284c7") },
-                { id: "demo_mc_prev", name: `Mercadona_${prev}.svg`, mimeType: "image/svg+xml", dataUrl: makeDemoSvg("MERCADONA S.A.", `${prev}-18`, "285,00 €", "Cesta mensual (42 artículos)", "Media por artículo: 6,78 €", "#059669") },
-                { id: "demo_mc_curr", name: `Mercadona_${curr}.svg`, mimeType: "image/svg+xml", dataUrl: makeDemoSvg("MERCADONA S.A.", `${curr}-19`, "348,50 €", "Cesta mensual + aceite oliva virgen (45 arts)", "Media por artículo: 7,74 €", "#059669") }
+                { id: "demo_ib_prev", name: `Iberdrola_${prev}.svg`, mimeType: "image/svg+xml", dataUrl: makeDemoSvg("IBERDROLA CLIENTES (COMÚN)", `${prev}-10`, "68,40 €", "Consumo: 210 kWh x 0,160 €/kWh (29 días)", "Potencia e impuestos: 34,80 €", "#0284c7") },
+                { id: "demo_ib_curr", name: `Iberdrola_${curr}.svg`, mimeType: "image/svg+xml", dataUrl: makeDemoSvg("IBERDROLA CLIENTES (COMÚN)", `${curr}-11`, "114,90 €", "Consumo: 340 kWh x 0,225 €/kWh (33 días)", "Potencia e impuestos: 38,40 €", "#0284c7") },
+                { id: "demo_ed_prev", name: `Comedor_Colegio_${prev}.svg`, mimeType: "image/svg+xml", dataUrl: makeDemoSvg("COMEDOR ESCOLAR (COMÚN)", `${prev}-05`, "126,00 €", "18 días de comedor x 7,00 €/día", "Menú escolar infantil", "#7c3aed") },
+                { id: "demo_ed_curr", name: `Comedor_Colegio_${curr}.svg`, mimeType: "image/svg+xml", dataUrl: makeDemoSvg("COMEDOR ESCOLAR (COMÚN)", `${curr}-05`, "147,00 €", "21 días de comedor x 7,00 €/día", "3 días lectivos adicionales este mes", "#7c3aed") }
             ];
             demoFiles.forEach(f => saveAttachment(f));
 
             return [
-                { id: "m1", type: "income", concept: "Nómina mensual", amount: 2450.00, date: `${prev}-01`, category: "Otros" },
-                { id: "m2", type: "expense", concept: "Alquiler vivienda", amount: 750.00, date: `${prev}-03`, category: "Vivienda", invoiceMeta: { provider: "Alquiler Piso", days: 30, usage: 1, unit: "mes", unitPrice: 750, fixedCost: 750, notes: "Cuota mensual fija" } },
-                { id: "m3", type: "expense", concept: "Recibo Luz Iberdrola", amount: 68.40, date: `${prev}-10`, category: "Suministros", attachmentId: "demo_ib_prev", attachmentName: `Iberdrola_${prev}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Iberdrola", days: 29, usage: 210, unit: "kWh", unitPrice: 0.16, fixedCost: 34.80, notes: "29 días sin calefacción eléctrica" } },
-                { id: "m4", type: "expense", concept: "Compra Mercadona", amount: 285.00, date: `${prev}-18`, category: "Alimentación", attachmentId: "demo_mc_prev", attachmentName: `Mercadona_${prev}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Mercadona", days: 30, usage: 42, unit: "artículos", unitPrice: 6.78, fixedCost: 0, notes: "Compra habitual del mes" } },
-                { id: "m5", type: "expense", concept: "Gasolina y transporte", amount: 92.00, date: `${prev}-21`, category: "Transporte" },
-                { id: "m6", type: "expense", concept: "Cenas y cine", amount: 65.00, date: `${prev}-25`, category: "Ocio" },
-                { id: "m7", type: "expense", concept: "Ahorro mensual", amount: 200.00, date: `${prev}-28`, category: "Ahorro" },
+                // Mes anterior - Cuenta Común
+                { id: "m1", type: "income", account: "comun", concept: "Ingreso Cuenta Común", amount: 2100.00, date: `${prev}-01`, category: "Otros" },
+                { id: "m2", type: "expense", account: "comun", concept: "Comedor colegio niños", amount: 126.00, date: `${prev}-05`, category: "Hijos / Educación", attachmentId: "demo_ed_prev", attachmentName: `Comedor_Colegio_${prev}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Comedor Escolar", days: 18, usage: 18, unit: "menús", unitPrice: 7.00, fixedCost: 0, notes: "18 días lectivos" } },
+                { id: "m3", type: "expense", account: "comun", concept: "Extraescolar Patinaje y Fútbol", amount: 74.00, date: `${prev}-07`, category: "Hijos / Educación" },
+                { id: "m4", type: "expense", account: "comun", concept: "Internet Fibra + TV (Netflix/HBO)", amount: 64.90, date: `${prev}-08`, category: "Suministros" },
+                { id: "m5", type: "expense", account: "comun", concept: "Recibo Luz Iberdrola", amount: 68.40, date: `${prev}-10`, category: "Suministros", attachmentId: "demo_ib_prev", attachmentName: `Iberdrola_${prev}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Iberdrola", days: 29, usage: 210, unit: "kWh", unitPrice: 0.16, fixedCost: 34.80, notes: "29 días sin calefacción eléctrica" } },
+                { id: "m6", type: "expense", account: "comun", concept: "Recibo Agua", amount: 34.50, date: `${prev}-15`, category: "Suministros" },
+                { id: "m7", type: "expense", account: "comun", concept: "Compra supermercado", amount: 310.00, date: `${prev}-18`, category: "Alimentación" },
+                // Mes anterior - Cuenta Personal
+                { id: "m8", type: "income", account: "personal", concept: "Saldo Cuenta Personal", amount: 650.00, date: `${prev}-01`, category: "Otros" },
+                { id: "m9", type: "expense", account: "personal", concept: "Gasolina coche", amount: 85.00, date: `${prev}-12`, category: "Transporte" },
+                { id: "m10", type: "expense", account: "personal", concept: "Línea teléfono móvil", amount: 18.00, date: `${prev}-14`, category: "Suministros" },
+                { id: "m11", type: "expense", account: "personal", concept: "Cuota Crossfit", amount: 69.00, date: `${prev}-02`, category: "Ocio" },
 
-                { id: "m8", type: "income", concept: "Nómina mensual", amount: 2450.00, date: `${curr}-01`, category: "Otros" },
-                { id: "m9", type: "expense", concept: "Alquiler vivienda", amount: 750.00, date: `${curr}-03`, category: "Vivienda", invoiceMeta: { provider: "Alquiler Piso", days: 30, usage: 1, unit: "mes", unitPrice: 750, fixedCost: 750, notes: "Cuota mensual fija" } },
-                { id: "m10", type: "expense", concept: "Recibo Luz Iberdrola", amount: 114.90, date: `${curr}-11`, category: "Suministros", attachmentId: "demo_ib_curr", attachmentName: `Iberdrola_${curr}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Iberdrola", days: 33, usage: 340, unit: "kWh", unitPrice: 0.225, fixedCost: 38.40, notes: "Subida tarifa a 0,225€/kWh + 130 kWh extra y 4 días más" } },
-                { id: "m11", type: "expense", concept: "Compra Mercadona", amount: 348.50, date: `${curr}-19`, category: "Alimentación", attachmentId: "demo_mc_curr", attachmentName: `Mercadona_${curr}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Mercadona", days: 30, usage: 45, unit: "artículos", unitPrice: 7.74, fixedCost: 0, notes: "Garrafa aceite de oliva (38€) y subida media cesta" } },
-                { id: "m12", type: "expense", concept: "Gasolina desplazamientos", amount: 105.50, date: `${curr}-20`, category: "Transporte" },
-                { id: "m13", type: "expense", concept: "Cena cumpleaños", amount: 95.00, date: `${curr}-23`, category: "Ocio" },
-                { id: "m14", type: "expense", concept: "Ahorro mensual", amount: 100.00, date: `${curr}-27`, category: "Ahorro" }
+                // Mes actual - Cuenta Común
+                { id: "m12", type: "income", account: "comun", concept: "Ingreso Cuenta Común", amount: 2100.00, date: `${curr}-01`, category: "Otros" },
+                { id: "m13", type: "expense", account: "comun", concept: "Comedor colegio niños", amount: 147.00, date: `${curr}-05`, category: "Hijos / Educación", attachmentId: "demo_ed_curr", attachmentName: `Comedor_Colegio_${curr}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Comedor Escolar", days: 21, usage: 21, unit: "menús", unitPrice: 7.00, fixedCost: 0, notes: "21 días lectivos (+3 días que el mes anterior)" } },
+                { id: "m14", type: "expense", account: "comun", concept: "Extraescolar Patinaje y Fútbol", amount: 74.00, date: `${curr}-07`, category: "Hijos / Educación" },
+                { id: "m15", type: "expense", account: "comun", concept: "Internet Fibra + TV (Netflix/HBO)", amount: 64.90, date: `${curr}-08`, category: "Suministros" },
+                { id: "m16", type: "expense", account: "comun", concept: "Recibo Luz Iberdrola", amount: 114.90, date: `${curr}-11`, category: "Suministros", attachmentId: "demo_ib_curr", attachmentName: `Iberdrola_${curr}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Iberdrola", days: 33, usage: 340, unit: "kWh", unitPrice: 0.225, fixedCost: 38.40, notes: "Subida tarifa a 0,225€/kWh + 130 kWh extra y 4 días más" } },
+                { id: "m17", type: "expense", account: "comun", concept: "Impuesto basuras anual", amount: 96.00, date: `${curr}-16`, category: "Impuestos y Seguros", invoiceMeta: { provider: "Ayuntamiento Basuras", days: 365, notes: "Recibo anual de basuras" } },
+                { id: "m18", type: "expense", account: "comun", concept: "Compra supermercado", amount: 325.00, date: `${curr}-19`, category: "Alimentación" },
+                // Mes actual - Cuenta Personal
+                { id: "m19", type: "income", account: "personal", concept: "Saldo Cuenta Personal", amount: 650.00, date: `${curr}-01`, category: "Otros" },
+                { id: "m20", type: "expense", account: "personal", concept: "Gasolina coche", amount: 108.50, date: `${curr}-13`, category: "Transporte" },
+                { id: "m21", type: "expense", account: "personal", concept: "Línea teléfono móvil", amount: 18.00, date: `${curr}-14`, category: "Suministros" },
+                { id: "m22", type: "expense", account: "personal", concept: "Cuota Crossfit", amount: 69.00, date: `${curr}-02`, category: "Ocio" }
             ];
         }
 
         // ---------------- ESTADO Y UTILIDADES ----------------
-        const KEY_TX = "mis_gastos_mobile_tx_v3";
-        const KEY_DEMO = "mis_gastos_mobile_demo_v3";
+        const KEY_TX = "mis_gastos_mobile_tx_v4";
+        const KEY_DEMO = "mis_gastos_mobile_demo_v4";
         const KEY_API = "mis_gastos_mobile_gemini_v3";
 
         const initM = getCurrAndPrevMonths();
         const state = {
             selectedMonth: initM.curr,
+            selectedAccount: "all",
             compareCurrent: initM.curr,
             compareBase: initM.prev,
             activeTab: "resumen",
             isDemo: true,
             transactions: [],
             editingType: "expense",
+            editingAccount: "comun",
             draftAttachment: null
         };
+
+        function normalizeAccount(acc) {
+            return acc === "personal" ? "personal" : "comun";
+        }
 
         function getGeminiApiKey() {
             return (storageGet(KEY_API) || "").trim() || apiKey;
@@ -1089,12 +1144,12 @@
 
         function loadState() {
             try {
-                const raw = storageGet(KEY_TX);
-                const demoFlag = storageGet(KEY_DEMO);
+                const raw = storageGet(KEY_TX) || storageGet("mis_gastos_mobile_tx_v3");
+                const demoFlag = storageGet(KEY_DEMO) || storageGet("mis_gastos_mobile_demo_v3");
                 if (raw) {
                     const list = JSON.parse(raw);
                     if (Array.isArray(list)) {
-                        state.transactions = list;
+                        state.transactions = list.map(t => ({ ...t, account: normalizeAccount(t.account) }));
                         state.isDemo = demoFlag === "1";
                         if (state.isDemo) buildDemoData();
                         return;
@@ -1176,10 +1231,23 @@
         function getMonthTx(ym) {
             return state.transactions
                 .filter(t => String(t.date || "").slice(0, 7) === ym)
+                .filter(t => state.selectedAccount === "all" || normalizeAccount(t.account) === state.selectedAccount)
                 .sort((a, b) => String(b.date).localeCompare(String(a.date)));
         }
 
+        function refreshAccountFilterUI() {
+            document.querySelectorAll(".acc-filter-btn").forEach(btn => {
+                const active = btn.getAttribute("data-account-filter") === state.selectedAccount;
+                btn.className = active
+                    ? "acc-filter-btn touch-target py-2 px-1.5 rounded-xl text-xs font-extrabold theme-surface theme-accent-text shadow-2xs transition"
+                    : "acc-filter-btn touch-target py-2 px-1.5 rounded-xl text-xs font-bold theme-subtext transition";
+            });
+            const pill = document.getElementById("kpi-account-pill");
+            if (pill) pill.textContent = ACCOUNT_LABELS[state.selectedAccount] || "Todas";
+        }
+
         function renderAll() {
+            refreshAccountFilterUI();
             document.getElementById("demo-banner").classList.toggle("hidden", !state.isDemo);
             document.getElementById("header-reset-label").textContent = state.isDemo ? "De cero" : "Demo";
             document.getElementById("current-month-label").textContent = formatMonth(state.selectedMonth);
@@ -1295,6 +1363,10 @@
         function buildCardHTML(tx, showActions) {
             const cat = CATEGORIES[tx.category] || CATEGORIES["Otros"];
             const isExp = tx.type === "expense";
+            const acc = normalizeAccount(tx.account);
+            const accBadge = acc === "personal"
+                ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-extrabold">👤 Personal</span>`
+                : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">👥 Común</span>`;
             const attBtn = tx.attachmentId
                 ? `<button type="button" data-view-att="${esc(tx.attachmentId)}" data-att-title="${esc(tx.concept)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg theme-accent-soft border text-[11px] font-extrabold">📎 Factura</button>`
                 : "";
@@ -1310,6 +1382,7 @@
                                 <p class="text-sm font-extrabold theme-text truncate">${esc(tx.concept)}</p>
                                 <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
                                     <span class="text-[11px] font-semibold theme-subtext">${esc(tx.date)} · ${esc(tx.category)}</span>
+                                    ${accBadge}
                                     ${attBtn}
                                 </div>
                             </div>
@@ -1488,6 +1561,19 @@
         }
 
         // ---------------- MODAL MOVIMIENTO + FACTURAS ----------------
+        function setModalAccount(acc) {
+            state.editingAccount = normalizeAccount(acc);
+            const bC = document.getElementById("acc-btn-comun");
+            const bP = document.getElementById("acc-btn-personal");
+            if (state.editingAccount === "comun") {
+                bC.className = "touch-target py-2.5 rounded-xl text-xs font-extrabold theme-surface theme-accent-text shadow-2xs";
+                bP.className = "touch-target py-2.5 rounded-xl text-xs font-extrabold theme-subtext";
+            } else {
+                bP.className = "touch-target py-2.5 rounded-xl text-xs font-extrabold theme-surface text-sky-500 shadow-2xs";
+                bC.className = "touch-target py-2.5 rounded-xl text-xs font-extrabold theme-subtext";
+            }
+        }
+
         function setModalType(type) {
             state.editingType = type;
             const bE = document.getElementById("type-btn-expense");
@@ -1532,6 +1618,7 @@
                 document.getElementById("modal-tx-title").textContent = "Editar Movimiento";
                 document.getElementById("tx-id").value = tx.id;
                 setModalType(tx.type);
+                setModalAccount(tx.account);
                 document.getElementById("tx-amount").value = Number(tx.amount).toFixed(2).replace(".", ",");
                 document.getElementById("tx-date").value = tx.date;
                 document.getElementById("tx-concept").value = tx.concept;
@@ -1557,6 +1644,7 @@
                 document.getElementById("modal-tx-title").textContent = "Nuevo Movimiento";
                 document.getElementById("tx-id").value = "";
                 setModalType("expense");
+                setModalAccount(state.selectedAccount === "personal" ? "personal" : "comun");
                 document.getElementById("tx-amount").value = "";
                 const today = new Date().toISOString().slice(0, 10);
                 document.getElementById("tx-date").value = today.slice(0, 7) === state.selectedMonth ? today : `${state.selectedMonth}-15`;
@@ -1678,7 +1766,7 @@
                     contents: [{
                         role: "user",
                         parts: [
-                            { text: "Extrae los datos de esta factura o ticket en español. La categoría debe ser una de: Vivienda, Alimentación, Transporte, Suministros, Ocio, Ahorro, Otros." },
+                            { text: "Extrae los datos de esta factura o ticket en español. La categoría debe ser exactamente una de: Vivienda, Alimentación, Transporte, Suministros, Hijos / Educación, Impuestos y Seguros, Ocio, Ahorro, Otros." },
                             { inlineData: { mimeType, data: base64 } }
                         ]
                     }],
@@ -1757,11 +1845,12 @@
             }));
 
             try {
+                const accScopeLabel = ACCOUNT_LABELS[state.selectedAccount] || "Todas";
                 const res = await fetchGemini({
                     systemInstruction: { parts: [{ text: "Eres un asesor de economía doméstica en España claro y conciso. Explica en español con viñetas cortas los motivos exactos por los que se ha gastado más o menos entre dos meses en euros (€), fijándote en consumo, tarifas y compras puntuales." }] },
                     contents: [{
                         role: "user",
-                        parts: [{ text: `Compara ${formatMonth(state.compareBase)} (${JSON.stringify(mapSimple(bTx))}) frente a ${formatMonth(state.compareCurrent)} (${JSON.stringify(mapSimple(cTx))}). Indica la diferencia total, los motivos exactos por factura/categoría y 2 consejos prácticos.` }]
+                        parts: [{ text: `Ámbito analizado: ${accScopeLabel}. Compara ${formatMonth(state.compareBase)} (${JSON.stringify(mapSimple(bTx))}) frente a ${formatMonth(state.compareCurrent)} (${JSON.stringify(mapSimple(cTx))}). Indica la diferencia total, los motivos exactos por factura/categoría y 2 consejos prácticos.` }]
                     }]
                 });
                 const answer = res.candidates[0].content.parts[0].text;
@@ -1854,6 +1943,14 @@
                 btn.addEventListener("click", () => switchTab(btn.getAttribute("data-nav")));
             });
 
+            document.querySelectorAll("[data-account-filter]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.selectedAccount = btn.getAttribute("data-account-filter") || "all";
+                    document.getElementById("ai-explanation-box").classList.add("hidden");
+                    renderAll();
+                });
+            });
+
             // Selector de Tema Claro / Oscuro / Sistema
             document.querySelectorAll(".theme-choice-btn").forEach(btn => {
                 btn.addEventListener("click", () => {
@@ -1895,6 +1992,8 @@
             document.getElementById("btn-close-tx").addEventListener("click", () => document.getElementById("modal-tx").classList.add("hidden"));
             document.getElementById("type-btn-expense").addEventListener("click", () => setModalType("expense"));
             document.getElementById("type-btn-income").addEventListener("click", () => setModalType("income"));
+            document.getElementById("acc-btn-comun").addEventListener("click", () => setModalAccount("comun"));
+            document.getElementById("acc-btn-personal").addEventListener("click", () => setModalAccount("personal"));
 
             document.getElementById("tx-file-input").addEventListener("change", (e) => {
                 if (e.target.files && e.target.files[0]) handleSelectedFile(e.target.files[0], false);
@@ -1949,6 +2048,7 @@
                 const item = {
                     id: existingId || ("tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
                     type: state.editingType,
+                    account: state.editingAccount,
                     concept: conceptVal,
                     amount,
                     date: dateVal,
@@ -2059,11 +2159,12 @@
 
             document.getElementById("btn-export-csv").addEventListener("click", () => {
                 const sep = ";";
-                const head = ["Fecha", "Tipo", "Categoria", "Concepto", "Importe_EUR", "Proveedor", "Consumo", "Unidad", "Tarifa", "Dias"];
+                const head = ["Fecha", "Cuenta", "Tipo", "Categoria", "Concepto", "Importe_EUR", "Proveedor", "Consumo", "Unidad", "Tarifa", "Dias"];
                 const rows = state.transactions.map(t => {
                     const m = t.invoiceMeta || {};
                     return [
                         t.date,
+                        normalizeAccount(t.account) === "personal" ? "Cuenta Personal" : "Cuenta Común",
                         t.type === "expense" ? "Gasto" : "Ingreso",
                         t.category,
                         `"${String(t.concept || "").replace(/"/g, '""')}"`,
@@ -2079,7 +2180,7 @@
             });
 
             document.getElementById("btn-export-json").addEventListener("click", () => {
-                downloadFile(JSON.stringify({ version: 3, transactions: state.transactions }, null, 2), `copia_gastos_${state.selectedMonth}.json`, "application/json");
+                downloadFile(JSON.stringify({ version: 4, transactions: state.transactions }, null, 2), `copia_gastos_${state.selectedMonth}.json`, "application/json");
             });
 
             document.getElementById("input-import-json").addEventListener("change", async (e) => {
@@ -2089,7 +2190,7 @@
                     const data = JSON.parse(await f.text());
                     const list = Array.isArray(data) ? data : data.transactions;
                     if (!Array.isArray(list)) throw new Error();
-                    state.transactions = list;
+                    state.transactions = list.map(t => ({ ...t, account: normalizeAccount(t.account) }));
                     state.isDemo = false;
                     saveState();
                     renderAll();
