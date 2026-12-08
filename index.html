@@ -286,150 +286,6 @@
             border: 1px solid rgba(137, 248, 199, 0.24);
         }
 
-        html.dark {
-            color-scheme: dark;
-            --bg-outer: #080c0a;
-            --bg-app: #0f1512;
-            --bg-surface: #171d1a;
-            --bg-surface-low: #141a17;
-            --bg-elevated: #1e2521;
-            --bg-surface-high: #262e29;
-            --bg-header: #171d1a;
-            --border-color: #3f4944;
-            --border-subtle: #28312c;
-            --text-primary: #dfe4e0;
-            --text-secondary: #bfc9c3;
-            --text-muted: #89938d;
-            --accent: #6cdbac;
-            --accent-hover: #89f8c7;
-            --on-accent: #003826;
-            --primary-container: #005138;
-            --on-primary-container: #89f8c7;
-            --secondary-container: #354b40;
-            --on-secondary-container: #cfe9d9;
-            --accent-soft: #1b362b;
-            --accent-soft-border: #2c5544;
-            --accent-soft-text: #89f8c7;
-            --donut-track: #262e29;
-            --badge-red-bg: #93000a;
-            --badge-red-text: #ffdad6;
-            --badge-green-bg: #005138;
-            --badge-green-text: #89f8c7;
-            --ripple-color: rgba(108, 219, 172, 0.18);
-            --shadow-shell: 0 0 44px rgba(0, 0, 0, 0.65);
-            --md-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.35);
-            --md-elevation-2: 0 4px 10px rgba(0, 0, 0, 0.42);
-            --md-elevation-3: 0 6px 18px rgba(0, 0, 0, 0.55);
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-        html, body {
-            width: 100%;
-            max-width: 100%;
-            overflow-x: hidden;
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-outer);
-            color: var(--text-primary);
-            font-family: 'Roboto', system-ui, -apple-system, sans-serif;
-            letter-spacing: 0.01em;
-            -webkit-font-smoothing: antialiased;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-        .app-shell {
-            width: 100%;
-            max-width: 480px;
-            min-height: 100dvh;
-            margin: 0 auto;
-            background-color: var(--bg-app);
-            padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px));
-            position: relative;
-            box-shadow: var(--shadow-shell);
-            transition: background-color 0.2s ease;
-        }
-        /* Material 3 Top App Bar */
-        .app-header {
-            position: sticky;
-            top: 0;
-            z-index: 30;
-            padding-top: max(10px, env(safe-area-inset-top, 10px));
-            background-color: var(--bg-header);
-            border-bottom: 1px solid var(--border-subtle);
-            transition: background-color 0.2s ease;
-        }
-        /* Material 3 Navigation Bar (80dp) */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 480px;
-            z-index: 40;
-            background-color: var(--bg-surface-low);
-            border-top: 1px solid var(--border-subtle);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
-        }
-        .m3-nav-pill {
-            width: 60px;
-            height: 32px;
-            border-radius: 9999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.2s ease, transform 0.15s ease;
-        }
-        .m3-nav-active .m3-nav-pill {
-            background-color: var(--secondary-container);
-            color: var(--on-secondary-container);
-        }
-        .m3-nav-active span.m3-nav-label {
-            color: var(--text-primary);
-            font-weight: 700;
-        }
-        .m3-nav-inactive .m3-nav-pill {
-            background-color: transparent;
-            color: var(--text-secondary);
-        }
-        .m3-nav-inactive span.m3-nav-label {
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        /* Material 3 Squircle FAB (16dp corner radius) */
-        .m3-fab {
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
-            background-color: var(--primary-container);
-            color: var(--on-primary-container);
-            box-shadow: var(--md-elevation-3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.16s ease;
-        }
-        .m3-fab:active {
-            transform: scale(0.94);
-        }
-
-        /* Material 3 Hero Tonal Card */
-        .m3-hero-card {
-            background: linear-gradient(145deg, #006c4c 0%, #005138 100%);
-            color: #ffffff;
-            border-radius: 28px;
-            box-shadow: var(--md-elevation-2);
-        }
-        html.dark .m3-hero-card {
-            background: linear-gradient(145deg, #005138 0%, #003826 100%);
-            color: #e6fff3;
-            border: 1px solid rgba(137, 248, 199, 0.22);
-        }
-
         /* Superficies tonales Material 3 */
         .theme-surface {
             background-color: var(--bg-surface);
@@ -749,7 +605,7 @@
                     <div class="min-w-0">
                         <p class="text-[11px] font-bold uppercase tracking-wider theme-accent-text">Vs mes anterior</p>
                         <p id="quick-diff-title" class="text-sm font-bold theme-text mt-0.5 truncate">Calculando...</p>
-                        <p class="text-xs theme-subtext mt-0.5">Analiza tarifas, kWh y tickets con IA</p>
+                        <p class="text-xs theme-subtext mt-0.5">Analiza tarifas, cuotas, kWh y tickets con IA</p>
                     </div>
                     <button type="button" data-nav="comparar" class="md-ripple touch-target px-4 py-2.5 rounded-full bg-[var(--secondary-container)] text-[var(--on-secondary-container)] text-xs font-bold shrink-0">
                         Motivos →
@@ -808,6 +664,7 @@
                             <option value="Alimentación">🛒 Alimentación</option>
                             <option value="Transporte">🚗 Transporte</option>
                             <option value="Suministros">⚡ Suministros</option>
+                            <option value="Telecomunicaciones">📡 Telecomunicaciones</option>
                             <option value="Hijos / Educación">🎒 Hijos / Educación</option>
                             <option value="Impuestos y Seguros">🛡️ Impuestos y Seguros</option>
                             <option value="Ocio">🎉 Ocio</option>
@@ -835,7 +692,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div>
                         <h2 class="text-lg font-bold theme-text">Comparador Mensual</h2>
-                        <p class="text-xs theme-subtext">Detecta subidas de tarifa, kWh y compras</p>
+                        <p class="text-xs theme-subtext">Detecta subidas de tarifa, cuotas, kWh y compras</p>
                     </div>
                     <button id="btn-cmp-upload" type="button" class="md-ripple touch-target px-3.5 py-2 rounded-full bg-[var(--secondary-container)] text-[var(--on-secondary-container)] text-xs font-bold shrink-0">
                         + Factura IA
@@ -982,7 +839,7 @@
                     <span class="m3-nav-label text-[12px]">Movimientos</span>
                 </button>
 
-                <!-- Material 3 Squircle Floating Action Button (FAB 56x56dp, radius 16dp) -->
+                <!-- Pixel Squircle Floating Action Button (FAB 56x56dp) -->
                 <div class="flex items-center justify-center">
                     <button id="btn-fab-add" type="button" class="md-ripple m3-fab" aria-label="Añadir movimiento o factura">
                         <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -1093,7 +950,7 @@
 
                 <div>
                     <label class="block text-xs font-bold theme-subtext mb-1">Concepto</label>
-                    <input id="tx-concept" type="text" required placeholder="Ej: Luz Iberdrola, Mercadona..." class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-semibold outline-none">
+                    <input id="tx-concept" type="text" required placeholder="Ej: Movistar Fibra+TV, Luz Iberdrola, Mercadona..." class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-semibold outline-none">
                 </div>
 
                 <div>
@@ -1103,6 +960,7 @@
                         <option value="Alimentación">🛒 Alimentación</option>
                         <option value="Transporte">🚗 Transporte</option>
                         <option value="Suministros">⚡ Suministros</option>
+                        <option value="Telecomunicaciones">📡 Telecomunicaciones</option>
                         <option value="Hijos / Educación">🎒 Hijos / Educación</option>
                         <option value="Impuestos y Seguros">🛡️ Impuestos y Seguros</option>
                         <option value="Ocio">🎉 Ocio</option>
@@ -1111,39 +969,43 @@
                     </select>
                 </div>
 
-                <!-- Desglose Técnico de Factura (rellenado por IA o manual) -->
+                <!-- Desglose Técnico Adaptable de Factura (Telecom / Suministros / General) -->
                 <details id="tx-invoice-details" class="rounded-2xl theme-elevated border p-3">
-                    <summary class="text-xs font-extrabold cursor-pointer theme-text py-1">
-                        Detalle de factura (kWh, tarifa, días)
+                    <summary id="inv-details-summary" class="text-xs font-extrabold cursor-pointer theme-text py-1">
+                        Detalle de factura (proveedor, cuotas, días)
                     </summary>
                     <div class="grid grid-cols-2 gap-2 mt-2.5">
                         <div>
-                            <label class="block text-[11px] font-bold theme-subtext mb-1">Comercio / Proveedor</label>
-                            <input id="inv-provider" type="text" placeholder="Iberdrola" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
+                            <label id="lbl-inv-provider" class="block text-[11px] font-bold theme-subtext mb-1">Operadora / Proveedor</label>
+                            <input id="inv-provider" type="text" placeholder="Movistar, Iberdrola..." class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold theme-subtext mb-1">Días facturados</label>
+                            <label id="lbl-inv-days" class="block text-[11px] font-bold theme-subtext mb-1">Días facturados</label>
                             <input id="inv-days" type="text" inputmode="numeric" placeholder="30" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-bold theme-subtext mb-1">Consumo</label>
-                            <input id="inv-usage" type="text" inputmode="decimal" placeholder="280" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold theme-subtext mb-1">Unidad (kWh/m³)</label>
-                            <input id="inv-unit" type="text" placeholder="kWh" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold theme-subtext mb-1">Tarifa (€/ud)</label>
-                            <input id="inv-unit-price" type="text" inputmode="decimal" placeholder="0,19" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold theme-subtext mb-1">Coste fijo (€)</label>
+                        <div id="wrap-inv-fixed">
+                            <label id="lbl-inv-fixed" class="block text-[11px] font-bold theme-subtext mb-1">Coste fijo (€)</label>
                             <input id="inv-fixed" type="text" inputmode="decimal" placeholder="18,50" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
                         </div>
+                        <div id="wrap-inv-extras" class="hidden">
+                            <label id="lbl-inv-extras" class="block text-[11px] font-bold theme-subtext mb-1">TV / Streaming / Equipo (€)</label>
+                            <input id="inv-extras" type="text" inputmode="decimal" placeholder="18,30" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
+                        </div>
+                        <div id="wrap-inv-usage">
+                            <label id="lbl-inv-usage" class="block text-[11px] font-bold theme-subtext mb-1">Consumo</label>
+                            <input id="inv-usage" type="text" inputmode="decimal" placeholder="280" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
+                        </div>
+                        <div id="wrap-inv-unit">
+                            <label id="lbl-inv-unit" class="block text-[11px] font-bold theme-subtext mb-1">Unidad (kWh/m³)</label>
+                            <input id="inv-unit" type="text" placeholder="kWh" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
+                        </div>
+                        <div id="wrap-inv-unit-price">
+                            <label id="lbl-inv-unit-price" class="block text-[11px] font-bold theme-subtext mb-1">Tarifa (€/ud)</label>
+                            <input id="inv-unit-price" type="text" inputmode="decimal" placeholder="0,19" class="touch-target w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold">
+                        </div>
                         <div class="col-span-2">
-                            <label class="block text-[11px] font-bold theme-subtext mb-1">Notas clave de la factura</label>
-                            <textarea id="inv-notes" rows="2" placeholder="Subida tarifa o compra puntual..." class="w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold"></textarea>
+                            <label id="lbl-inv-notes" class="block text-[11px] font-bold theme-subtext mb-1">Notas clave de la factura</label>
+                            <textarea id="inv-notes" rows="2" placeholder="Servicios incluidos, subida tarifa o compra puntual..." class="w-full px-3 py-2 rounded-xl theme-input text-sm font-semibold"></textarea>
                         </div>
                     </div>
                 </details>
@@ -1233,6 +1095,7 @@
             "Alimentación":        { icon: "🛒", color: "#0ea5e9" },
             "Transporte":          { icon: "🚗", color: "#f97316" },
             "Suministros":         { icon: "⚡", color: "#6366f1" },
+            "Telecomunicaciones":  { icon: "📡", color: "#06b6d4" },
             "Hijos / Educación":   { icon: "🎒", color: "#8b5cf6" },
             "Impuestos y Seguros": { icon: "🛡️", color: "#d97706" },
             "Ocio":                { icon: "🎉", color: "#ec4899" },
@@ -1435,30 +1298,30 @@
             return [
                 // Mes anterior - Cuenta Común
                 { id: "m1", type: "income", account: "comun", concept: "Ingreso Cuenta Común", amount: 2100.00, date: `${prev}-01`, category: "Otros" },
-                { id: "m2", type: "expense", account: "comun", concept: "Comedor colegio niños", amount: 126.00, date: `${prev}-05`, category: "Hijos / Educación", attachmentId: "demo_ed_prev", attachmentName: `Comedor_Colegio_${prev}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Comedor Escolar", days: 18, usage: 18, unit: "menús", unitPrice: 7.00, fixedCost: 0, notes: "18 días lectivos" } },
+                { id: "m2", type: "expense", account: "comun", concept: "Comedor colegio niños", amount: 126.00, date: `${prev}-05`, category: "Hijos / Educación", attachmentId: "demo_ed_prev", attachmentName: `Comedor_Colegio_${prev}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { billType: "general", provider: "Comedor Escolar", days: 18, usage: 18, unit: "menús", unitPrice: 7.00, fixedCost: 0, notes: "18 días lectivos" } },
                 { id: "m3", type: "expense", account: "comun", concept: "Extraescolar Patinaje y Fútbol", amount: 74.00, date: `${prev}-07`, category: "Hijos / Educación" },
-                { id: "m4", type: "expense", account: "comun", concept: "Internet Fibra + TV (Netflix/HBO)", amount: 64.90, date: `${prev}-08`, category: "Suministros" },
-                { id: "m5", type: "expense", account: "comun", concept: "Recibo Luz Iberdrola", amount: 68.40, date: `${prev}-10`, category: "Suministros", attachmentId: "demo_ib_prev", attachmentName: `Iberdrola_${prev}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Iberdrola", days: 29, usage: 210, unit: "kWh", unitPrice: 0.16, fixedCost: 34.80, notes: "29 días sin calefacción eléctrica" } },
+                { id: "m4", type: "expense", account: "comun", concept: "Movistar Fibra + TV (Netflix/HBO)", amount: 89.75, date: `${prev}-08`, category: "Telecomunicaciones", invoiceMeta: { billType: "telecom", provider: "Movistar", days: 30, fixedCost: 75.00, extrasCost: 14.75, usage: 0, notes: "Fibra 600 Mb + paquete TV" } },
+                { id: "m5", type: "expense", account: "comun", concept: "Recibo Luz Iberdrola", amount: 68.40, date: `${prev}-10`, category: "Suministros", attachmentId: "demo_ib_prev", attachmentName: `Iberdrola_${prev}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { billType: "energia", provider: "Iberdrola", days: 29, usage: 210, unit: "kWh", unitPrice: 0.16, fixedCost: 34.80, notes: "29 días sin calefacción eléctrica" } },
                 { id: "m6", type: "expense", account: "comun", concept: "Recibo Agua", amount: 34.50, date: `${prev}-15`, category: "Suministros" },
                 { id: "m7", type: "expense", account: "comun", concept: "Compra supermercado", amount: 310.00, date: `${prev}-18`, category: "Alimentación" },
                 // Mes anterior - Cuenta Personal
                 { id: "m8", type: "income", account: "personal", concept: "Saldo Cuenta Personal", amount: 650.00, date: `${prev}-01`, category: "Otros" },
                 { id: "m9", type: "expense", account: "personal", concept: "Gasolina coche", amount: 85.00, date: `${prev}-12`, category: "Transporte" },
-                { id: "m10", type: "expense", account: "personal", concept: "Línea teléfono móvil", amount: 18.00, date: `${prev}-14`, category: "Suministros" },
+                { id: "m10", type: "expense", account: "personal", concept: "Línea teléfono móvil", amount: 18.00, date: `${prev}-14`, category: "Telecomunicaciones" },
                 { id: "m11", type: "expense", account: "personal", concept: "Cuota Crossfit", amount: 69.00, date: `${prev}-02`, category: "Ocio" },
 
                 // Mes actual - Cuenta Común
                 { id: "m12", type: "income", account: "comun", concept: "Ingreso Cuenta Común", amount: 2100.00, date: `${curr}-01`, category: "Otros" },
-                { id: "m13", type: "expense", account: "comun", concept: "Comedor colegio niños", amount: 147.00, date: `${curr}-05`, category: "Hijos / Educación", attachmentId: "demo_ed_curr", attachmentName: `Comedor_Colegio_${curr}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Comedor Escolar", days: 21, usage: 21, unit: "menús", unitPrice: 7.00, fixedCost: 0, notes: "21 días lectivos (+3 días que el mes anterior)" } },
+                { id: "m13", type: "expense", account: "comun", concept: "Comedor colegio niños", amount: 147.00, date: `${curr}-05`, category: "Hijos / Educación", attachmentId: "demo_ed_curr", attachmentName: `Comedor_Colegio_${curr}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { billType: "general", provider: "Comedor Escolar", days: 21, usage: 21, unit: "menús", unitPrice: 7.00, fixedCost: 0, notes: "21 días lectivos (+3 días que el mes anterior)" } },
                 { id: "m14", type: "expense", account: "comun", concept: "Extraescolar Patinaje y Fútbol", amount: 74.00, date: `${curr}-07`, category: "Hijos / Educación" },
-                { id: "m15", type: "expense", account: "comun", concept: "Internet Fibra + TV (Netflix/HBO)", amount: 64.90, date: `${curr}-08`, category: "Suministros" },
-                { id: "m16", type: "expense", account: "comun", concept: "Recibo Luz Iberdrola", amount: 114.90, date: `${curr}-11`, category: "Suministros", attachmentId: "demo_ib_curr", attachmentName: `Iberdrola_${curr}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { provider: "Iberdrola", days: 33, usage: 340, unit: "kWh", unitPrice: 0.225, fixedCost: 38.40, notes: "Subida tarifa a 0,225€/kWh + 130 kWh extra y 4 días más" } },
-                { id: "m17", type: "expense", account: "comun", concept: "Impuesto basuras anual", amount: 96.00, date: `${curr}-16`, category: "Impuestos y Seguros", invoiceMeta: { provider: "Ayuntamiento Basuras", days: 365, notes: "Recibo anual de basuras" } },
+                { id: "m15", type: "expense", account: "comun", concept: "Movistar Fibra + TV (Netflix/HBO)", amount: 89.75, date: `${curr}-08`, category: "Telecomunicaciones", invoiceMeta: { billType: "telecom", provider: "Movistar", days: 31, fixedCost: 75.00, extrasCost: 14.75, usage: 0, notes: "Fibra 600 Mb + paquete TV" } },
+                { id: "m16", type: "expense", account: "comun", concept: "Recibo Luz Iberdrola", amount: 114.90, date: `${curr}-11`, category: "Suministros", attachmentId: "demo_ib_curr", attachmentName: `Iberdrola_${curr}.svg`, attachmentMime: "image/svg+xml", invoiceMeta: { billType: "energia", provider: "Iberdrola", days: 33, usage: 340, unit: "kWh", unitPrice: 0.225, fixedCost: 38.40, notes: "Subida tarifa a 0,225€/kWh + 130 kWh extra y 4 días más" } },
+                { id: "m17", type: "expense", account: "comun", concept: "Impuesto basuras anual", amount: 96.00, date: `${curr}-16`, category: "Impuestos y Seguros", invoiceMeta: { billType: "general", provider: "Ayuntamiento Basuras", days: 365, notes: "Recibo anual de basuras" } },
                 { id: "m18", type: "expense", account: "comun", concept: "Compra supermercado", amount: 325.00, date: `${curr}-19`, category: "Alimentación" },
                 // Mes actual - Cuenta Personal
                 { id: "m19", type: "income", account: "personal", concept: "Saldo Cuenta Personal", amount: 650.00, date: `${curr}-01`, category: "Otros" },
                 { id: "m20", type: "expense", account: "personal", concept: "Gasolina coche", amount: 108.50, date: `${curr}-13`, category: "Transporte" },
-                { id: "m21", type: "expense", account: "personal", concept: "Línea teléfono móvil", amount: 18.00, date: `${curr}-14`, category: "Suministros" },
+                { id: "m21", type: "expense", account: "personal", concept: "Línea teléfono móvil", amount: 18.00, date: `${curr}-14`, category: "Telecomunicaciones" },
                 { id: "m22", type: "expense", account: "personal", concept: "Cuota Crossfit", amount: 69.00, date: `${curr}-02`, category: "Ocio" }
             ];
         }
@@ -1573,6 +1436,71 @@
             document.getElementById("confirm-desc").textContent = desc;
             confirmAction = fn;
             document.getElementById("modal-confirm").classList.remove("hidden");
+        }
+
+        // ---------------- CAMPOS ADAPTABLES DE FACTURA SEGÚN CATEGORÍA ----------------
+        function updateInvoiceFieldsByCategory(category, forcedBillType) {
+            const cat = category || document.getElementById("tx-category").value;
+            const isTelecom = forcedBillType === "telecom" || cat === "Telecomunicaciones";
+            const isEnergy = !isTelecom && (forcedBillType === "energia" || cat === "Suministros");
+
+            const summary = document.getElementById("inv-details-summary");
+            const lblProv = document.getElementById("lbl-inv-provider");
+            const inpProv = document.getElementById("inv-provider");
+            const lblFixed = document.getElementById("lbl-inv-fixed");
+            const inpFixed = document.getElementById("inv-fixed");
+            const wrapExtras = document.getElementById("wrap-inv-extras");
+            const lblExtras = document.getElementById("lbl-inv-extras");
+            const inpExtras = document.getElementById("inv-extras");
+            const lblUsage = document.getElementById("lbl-inv-usage");
+            const inpUsage = document.getElementById("inv-usage");
+            const wrapUnit = document.getElementById("wrap-inv-unit");
+            const wrapUnitPrice = document.getElementById("wrap-inv-unit-price");
+            const lblNotes = document.getElementById("lbl-inv-notes");
+            const inpNotes = document.getElementById("inv-notes");
+
+            if (isTelecom) {
+                summary.textContent = "Detalle telecom (cuota base, TV/extras, días)";
+                lblProv.textContent = "Operadora";
+                inpProv.placeholder = "Movistar, O2, Digi...";
+                lblFixed.textContent = "Cuota base Fibra/Móvil (€)";
+                inpFixed.placeholder = "89,75";
+                wrapExtras.classList.remove("hidden");
+                lblExtras.textContent = "TV / Streaming / Equipo (€)";
+                inpExtras.placeholder = "18,30";
+                lblUsage.textContent = "Consumo extra (€)";
+                inpUsage.placeholder = "0,55";
+                wrapUnit.classList.add("hidden");
+                wrapUnitPrice.classList.add("hidden");
+                lblNotes.textContent = "Servicios incluidos / Notas";
+                inpNotes.placeholder = "Fibra 600 Mb, líneas móviles, Netflix, pago dispositivo...";
+            } else if (isEnergy) {
+                summary.textContent = "Detalle de suministro (kWh/m³, tarifa, días)";
+                lblProv.textContent = "Compañía / Proveedor";
+                inpProv.placeholder = "Iberdrola, Endesa, Agua...";
+                lblFixed.textContent = "Coste fijo / Potencia (€)";
+                inpFixed.placeholder = "18,50";
+                wrapExtras.classList.add("hidden");
+                lblUsage.textContent = "Consumo";
+                inpUsage.placeholder = "280";
+                wrapUnit.classList.remove("hidden");
+                wrapUnitPrice.classList.remove("hidden");
+                lblNotes.textContent = "Notas clave de la factura";
+                inpNotes.placeholder = "Subida tarifa o mayor consumo...";
+            } else {
+                summary.textContent = "Detalle del recibo (proveedor, unidades, notas)";
+                lblProv.textContent = "Comercio / Entidad";
+                inpProv.placeholder = "Mercadona, Colegio, Seguro...";
+                lblFixed.textContent = "Importe fijo (€)";
+                inpFixed.placeholder = "0,00";
+                wrapExtras.classList.add("hidden");
+                lblUsage.textContent = "Cantidad / Unidades";
+                inpUsage.placeholder = "21";
+                wrapUnit.classList.remove("hidden");
+                wrapUnitPrice.classList.remove("hidden");
+                lblNotes.textContent = "Notas clave del recibo";
+                inpNotes.placeholder = "Detalles relevantes de la factura o ticket...";
+            }
         }
 
         // ---------------- RENDERIZADO DE PANTALLAS ----------------
@@ -1872,7 +1800,7 @@
             // Por proveedor / factura
             const provMap = {};
             const addInv = (arr, key) => arr.forEach(t => {
-                if (!t.attachmentId && !(t.invoiceMeta && (t.invoiceMeta.provider || t.invoiceMeta.usage))) return;
+                if (!t.attachmentId && !(t.invoiceMeta && (t.invoiceMeta.provider || t.invoiceMeta.usage || t.invoiceMeta.fixedCost))) return;
                 const name = ((t.invoiceMeta && t.invoiceMeta.provider) || t.concept || "Proveedor").trim();
                 const norm = name.toLowerCase();
                 if (!provMap[norm]) provMap[norm] = { name, curr: null, base: null };
@@ -1884,7 +1812,7 @@
             const invEl = document.getElementById("cmp-invoices-list");
             const provList = Object.values(provMap);
             if (!provList.length) {
-                invEl.innerHTML = `<p class="text-xs theme-muted text-center py-4">Sube facturas en ambos meses para comparar consumo y tarifas aquí.</p>`;
+                invEl.innerHTML = `<p class="text-xs theme-muted text-center py-4">Sube facturas en ambos meses para comparar consumo, cuotas y tarifas aquí.</p>`;
             } else {
                 invEl.innerHTML = provList.map(p => {
                     const cA = p.curr ? Number(p.curr.amount || 0) : 0;
@@ -1892,10 +1820,21 @@
                     const dA = cA - bA;
                     const cm = (p.curr && p.curr.invoiceMeta) || {};
                     const bm = (p.base && p.base.invoiceMeta) || {};
+                    const isTel = cm.billType === "telecom" || bm.billType === "telecom" ||
+                                  (p.curr && p.curr.category === "Telecomunicaciones") ||
+                                  (p.base && p.base.category === "Telecomunicaciones");
                     const tags = [];
-                    if (cm.usage || bm.usage) tags.push(`Consumo: <b>${bm.usage || "—"} → ${cm.usage || "—"} ${esc(cm.unit || bm.unit || "")}</b>`);
-                    if (cm.unitPrice || bm.unitPrice) tags.push(`Tarifa: <b>${bm.unitPrice || "—"}€ → ${cm.unitPrice || "—"}€</b>`);
-                    if (cm.days || bm.days) tags.push(`Días: <b>${bm.days || "—"} → ${cm.days || "—"}</b>`);
+
+                    if (isTel) {
+                        if (cm.fixedCost || bm.fixedCost) tags.push(`Cuota base: <b>${bm.fixedCost ? formatEUR(bm.fixedCost) : "—"} → ${cm.fixedCost ? formatEUR(cm.fixedCost) : "—"}</b>`);
+                        if (cm.extrasCost || bm.extrasCost) tags.push(`TV/Extras: <b>${bm.extrasCost ? formatEUR(bm.extrasCost) : "—"} → ${cm.extrasCost ? formatEUR(cm.extrasCost) : "—"}</b>`);
+                        if (cm.usage || bm.usage) tags.push(`Consumo extra: <b>${bm.usage || 0}€ → ${cm.usage || 0}€</b>`);
+                        if (cm.days || bm.days) tags.push(`Días: <b>${bm.days || "—"} → ${cm.days || "—"}</b>`);
+                    } else {
+                        if (cm.usage || bm.usage) tags.push(`Consumo: <b>${bm.usage || "—"} → ${cm.usage || "—"} ${esc(cm.unit || bm.unit || "")}</b>`);
+                        if (cm.unitPrice || bm.unitPrice) tags.push(`Tarifa: <b>${bm.unitPrice || "—"}€ → ${cm.unitPrice || "—"}€</b>`);
+                        if (cm.days || bm.days) tags.push(`Días: <b>${bm.days || "—"} → ${cm.days || "—"}</b>`);
+                    }
 
                     return `
                         <div class="p-3.5 rounded-2xl theme-elevated border space-y-2">
@@ -2002,15 +1941,18 @@
                     : Number(tx.amount).toFixed(2).replace(".", ",");
                 document.getElementById("tx-date").value = tx.date;
                 document.getElementById("tx-concept").value = tx.concept;
-                document.getElementById("tx-category").value = CATEGORIES[tx.category] ? tx.category : "Otros";
+                const catVal = CATEGORIES[tx.category] ? tx.category : "Otros";
+                document.getElementById("tx-category").value = catVal;
 
                 const m = tx.invoiceMeta || {};
+                updateInvoiceFieldsByCategory(catVal, m.billType);
                 document.getElementById("inv-provider").value = m.provider || "";
                 document.getElementById("inv-days").value = m.days || "";
+                document.getElementById("inv-fixed").value = m.fixedCost !== undefined && m.fixedCost !== "" ? String(m.fixedCost).replace(".", ",") : "";
+                document.getElementById("inv-extras").value = m.extrasCost !== undefined && m.extrasCost !== "" ? String(m.extrasCost).replace(".", ",") : "";
                 document.getElementById("inv-usage").value = m.usage !== undefined && m.usage !== "" ? String(m.usage).replace(".", ",") : "";
                 document.getElementById("inv-unit").value = m.unit || "";
                 document.getElementById("inv-unit-price").value = m.unitPrice !== undefined && m.unitPrice !== "" ? String(m.unitPrice).replace(".", ",") : "";
-                document.getElementById("inv-fixed").value = m.fixedCost !== undefined && m.fixedCost !== "" ? String(m.fixedCost).replace(".", ",") : "";
                 document.getElementById("inv-notes").value = m.notes || "";
 
                 if (tx.attachmentId) {
@@ -2030,12 +1972,14 @@
                 document.getElementById("tx-date").value = today.slice(0, 7) === state.selectedMonth ? today : `${state.selectedMonth}-15`;
                 document.getElementById("tx-concept").value = "";
                 document.getElementById("tx-category").value = "Alimentación";
+                updateInvoiceFieldsByCategory("Alimentación");
                 document.getElementById("inv-provider").value = "";
                 document.getElementById("inv-days").value = "";
+                document.getElementById("inv-fixed").value = "";
+                document.getElementById("inv-extras").value = "";
                 document.getElementById("inv-usage").value = "";
                 document.getElementById("inv-unit").value = "";
                 document.getElementById("inv-unit-price").value = "";
-                document.getElementById("inv-fixed").value = "";
                 document.getElementById("inv-notes").value = "";
                 state.draftAttachment = null;
                 delBtn.classList.add("hidden");
@@ -2146,7 +2090,7 @@
                     contents: [{
                         role: "user",
                         parts: [
-                            { text: "Extrae los datos de esta factura o ticket en español. La categoría debe ser exactamente una de: Vivienda, Alimentación, Transporte, Suministros, Hijos / Educación, Impuestos y Seguros, Ocio, Ahorro, Otros." },
+                            { text: "Analiza esta factura o ticket en español. Primero identifica el tipo de recibo en billType: 'telecom' (fibra, internet, líneas móviles, TV, Netflix, Movistar, O2, Digi, Vodafone, Orange, MásMóvil), 'energia' (luz, electricidad, gas, agua), o 'general' (supermercado, colegio, seguros, impuestos, gasolina, otros). La categoría debe ser exactamente una de: Vivienda, Alimentación, Transporte, Suministros, Telecomunicaciones, Hijos / Educación, Impuestos y Seguros, Ocio, Ahorro, Otros. Reglas obligatorias: 1) Si billType es 'telecom', pon en fixedCost la cuota base de fibra y líneas móviles (€), en extrasCost el importe de TV/streaming/Netflix/dispositivos a plazos (€), en usageAmount el importe en euros de consumos adicionales fuera de tarifa (0 si no hay), y deja usageUnit y unitPrice vacíos. 2) Si billType es 'energia', pon en usageAmount el consumo numérico (kWh o m3), en usageUnit la unidad ('kWh' o 'm³'), en unitPrice la tarifa (€/ud) y en fixedCost el término fijo/potencia e impuestos." },
                             { inlineData: { mimeType, data: base64 } }
                         ]
                     }],
@@ -2155,19 +2099,21 @@
                         responseSchema: {
                             type: "OBJECT",
                             properties: {
+                                billType: { type: "STRING" },
                                 provider: { type: "STRING" },
                                 concept: { type: "STRING" },
                                 date: { type: "STRING" },
                                 totalAmount: { type: "NUMBER" },
                                 category: { type: "STRING" },
                                 daysBilled: { type: "NUMBER" },
+                                fixedCost: { type: "NUMBER" },
+                                extrasCost: { type: "NUMBER" },
                                 usageAmount: { type: "NUMBER" },
                                 usageUnit: { type: "STRING" },
                                 unitPrice: { type: "NUMBER" },
-                                fixedCost: { type: "NUMBER" },
                                 summaryNotes: { type: "STRING" }
                             },
-                            propertyOrdering: ["provider", "concept", "date", "totalAmount", "category", "daysBilled", "usageAmount", "usageUnit", "unitPrice", "fixedCost", "summaryNotes"]
+                            propertyOrdering: ["billType", "provider", "concept", "date", "totalAmount", "category", "daysBilled", "fixedCost", "extrasCost", "usageAmount", "usageUnit", "unitPrice", "summaryNotes"]
                         }
                     }
                 });
@@ -2176,14 +2122,20 @@
                 if (parsed.totalAmount) document.getElementById("tx-amount").value = Number(parsed.totalAmount).toFixed(2).replace(".", ",");
                 if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) document.getElementById("tx-date").value = parsed.date;
                 if (parsed.concept || parsed.provider) document.getElementById("tx-concept").value = parsed.concept || `Factura ${parsed.provider}`;
-                if (parsed.category && CATEGORIES[parsed.category]) document.getElementById("tx-category").value = parsed.category;
+
+                let chosenCat = (parsed.category && CATEGORIES[parsed.category]) ? parsed.category : document.getElementById("tx-category").value;
+                if (parsed.billType === "telecom") chosenCat = "Telecomunicaciones";
+                document.getElementById("tx-category").value = chosenCat;
+                updateInvoiceFieldsByCategory(chosenCat, parsed.billType);
+
                 document.getElementById("inv-provider").value = parsed.provider || "";
-                if (parsed.daysBilled) document.getElementById("inv-days").value = String(parsed.daysBilled);
-                if (parsed.usageAmount) document.getElementById("inv-usage").value = String(parsed.usageAmount).replace(".", ",");
-                if (parsed.usageUnit) document.getElementById("inv-unit").value = parsed.usageUnit;
-                if (parsed.unitPrice) document.getElementById("inv-unit-price").value = String(parsed.unitPrice).replace(".", ",");
-                if (parsed.fixedCost) document.getElementById("inv-fixed").value = String(parsed.fixedCost).replace(".", ",");
-                if (parsed.summaryNotes) document.getElementById("inv-notes").value = parsed.summaryNotes;
+                document.getElementById("inv-days").value = parsed.daysBilled ? String(parsed.daysBilled) : "";
+                document.getElementById("inv-fixed").value = parsed.fixedCost !== undefined && parsed.fixedCost !== null ? String(parsed.fixedCost).replace(".", ",") : "";
+                document.getElementById("inv-extras").value = parsed.extrasCost !== undefined && parsed.extrasCost !== null ? String(parsed.extrasCost).replace(".", ",") : "";
+                document.getElementById("inv-usage").value = parsed.usageAmount !== undefined && parsed.usageAmount !== null ? String(parsed.usageAmount).replace(".", ",") : "";
+                document.getElementById("inv-unit").value = parsed.billType === "telecom" ? "" : (parsed.usageUnit || "");
+                document.getElementById("inv-unit-price").value = (parsed.billType === "telecom" || !parsed.unitPrice) ? "" : String(parsed.unitPrice).replace(".", ",");
+                document.getElementById("inv-notes").value = parsed.summaryNotes || "";
 
                 document.getElementById("tx-invoice-details").open = true;
                 toast("Factura leída y rellenada con IA");
@@ -2215,7 +2167,7 @@
             btn.disabled = true;
             txt.textContent = "Analizando motivos con IA...";
             box.classList.remove("hidden");
-            box.innerHTML = `<p class="text-xs font-bold text-emerald-800 animate-pulse-soft">Comparando facturas, tarifas (€/kWh), consumos y categorías...</p>`;
+            box.innerHTML = `<p class="text-xs font-bold theme-accent-text animate-pulse-soft">Comparando facturas, cuotas, tarifas (€/kWh), consumos y categorías...</p>`;
 
             const mapSimple = arr => arr.map(t => ({
                 concepto: t.concept,
@@ -2227,7 +2179,7 @@
             try {
                 const accScopeLabel = ACCOUNT_LABELS[state.selectedAccount] || "Todas";
                 const res = await fetchGemini({
-                    systemInstruction: { parts: [{ text: "Eres un asesor de economía doméstica en España claro y conciso. Explica en español con viñetas cortas los motivos exactos por los que se ha gastado más o menos entre dos meses en euros (€), fijándote en consumo, tarifas y compras puntuales." }] },
+                    systemInstruction: { parts: [{ text: "Eres un asesor de economía doméstica en España claro y conciso. Explica en español con viñetas cortas los motivos exactos por los que se ha gastado más o menos entre dos meses en euros (€), fijándote en cuotas base, paquetes de TV/streaming, consumo energético, tarifas y compras puntuales." }] },
                     contents: [{
                         role: "user",
                         parts: [{ text: `Ámbito analizado: ${accScopeLabel}. Compara ${formatMonth(state.compareBase)} (${JSON.stringify(mapSimple(bTx))}) frente a ${formatMonth(state.compareCurrent)} (${JSON.stringify(mapSimple(cTx))}). Indica la diferencia total, los motivos exactos por factura/categoría y 2 consejos prácticos.` }]
@@ -2241,9 +2193,9 @@
                 const sumB = bTx.reduce((s, t) => s + Number(t.amount || 0), 0);
                 const diff = sumC - sumB;
                 const hint = (e && e.code === "NO_KEY")
-                    ? `<p class="text-xs text-amber-800 mt-1">💡 Añade tu clave gratuita de Google AI Studio en <strong>Ajustes</strong> para obtener el análisis detallado con IA.</p>`
+                    ? `<p class="text-xs text-amber-600 dark:text-amber-300 mt-1">💡 Añade tu clave gratuita de Google AI Studio en <strong>Ajustes</strong> para obtener el análisis detallado con IA.</p>`
                     : "";
-                box.innerHTML = `<p class="text-xs">Diferencia total: <strong>${diff > 0 ? "+" : ""}${formatEUR(diff)}</strong>. Revisa el desglose inferior por proveedor para ver el cambio de consumo y tarifa.</p>${hint}`;
+                box.innerHTML = `<p class="text-xs">Diferencia total: <strong>${diff > 0 ? "+" : ""}${formatEUR(diff)}</strong>. Revisa el desglose inferior por proveedor para ver el cambio de cuota, consumo y tarifa.</p>${hint}`;
             } finally {
                 btn.disabled = false;
                 txt.textContent = "Explicar con IA por qué he gastado más";
@@ -2375,6 +2327,10 @@
             document.getElementById("acc-btn-comun").addEventListener("click", () => setModalAccount("comun"));
             document.getElementById("acc-btn-personal").addEventListener("click", () => setModalAccount("personal"));
 
+            document.getElementById("tx-category").addEventListener("change", (e) => {
+                updateInvoiceFieldsByCategory(e.target.value);
+            });
+
             document.getElementById("tx-file-input").addEventListener("change", (e) => {
                 if (e.target.files && e.target.files[0]) handleSelectedFile(e.target.files[0], false);
             });
@@ -2404,15 +2360,18 @@
 
                 let invoiceMeta = null;
                 if (state.editingType === "expense") {
+                    const isTelecom = categoryVal === "Telecomunicaciones";
+                    const billType = isTelecom ? "telecom" : (categoryVal === "Suministros" ? "energia" : "general");
                     const provider = document.getElementById("inv-provider").value.trim();
                     const days = parseInt(document.getElementById("inv-days").value, 10) || "";
-                    const usage = document.getElementById("inv-usage").value ? parseDecimalES(document.getElementById("inv-usage").value) : "";
-                    const unit = document.getElementById("inv-unit").value.trim();
-                    const unitPrice = document.getElementById("inv-unit-price").value ? parseDecimalES(document.getElementById("inv-unit-price").value) : "";
                     const fixedCost = document.getElementById("inv-fixed").value ? parseDecimalES(document.getElementById("inv-fixed").value) : "";
+                    const extrasCost = isTelecom && document.getElementById("inv-extras").value ? parseDecimalES(document.getElementById("inv-extras").value) : "";
+                    const usage = document.getElementById("inv-usage").value ? parseDecimalES(document.getElementById("inv-usage").value) : "";
+                    const unit = isTelecom ? "" : document.getElementById("inv-unit").value.trim();
+                    const unitPrice = (!isTelecom && document.getElementById("inv-unit-price").value) ? parseDecimalES(document.getElementById("inv-unit-price").value) : "";
                     const notes = document.getElementById("inv-notes").value.trim();
-                    if (provider || days || usage !== "" || unitPrice !== "" || fixedCost !== "" || notes) {
-                        invoiceMeta = { provider, days, usage, unit, unitPrice, fixedCost, notes };
+                    if (provider || days || usage !== "" || unitPrice !== "" || fixedCost !== "" || extrasCost !== "" || notes) {
+                        invoiceMeta = { billType, provider, days, fixedCost, extrasCost, usage, unit, unitPrice, notes };
                     }
                 }
 
@@ -2517,7 +2476,7 @@
                         attachmentName: null,
                         attachmentMime: null,
                         invoiceMeta: (t.invoiceMeta && t.invoiceMeta.provider)
-                            ? { provider: t.invoiceMeta.provider }
+                            ? { provider: t.invoiceMeta.provider, billType: t.invoiceMeta.billType }
                             : null
                     };
                 });
