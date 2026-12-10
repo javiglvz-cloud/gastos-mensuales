@@ -2086,11 +2086,26 @@
                     base64 = pngData;
                 }
 
+                const normalizeAIDate = (raw) => {
+                    if (!raw) return "";
+                    const s = String(raw).trim();
+                    const isoMatch = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+                    if (isoMatch) {
+                        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+                    }
+                    const esMatch = s.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+                    if (esMatch) {
+                        const year = esMatch[3].length === 2 ? `20${esMatch[3]}` : esMatch[3];
+                        return `${year}-${esMatch[2].padStart(2, "0")}-${esMatch[1].padStart(2, "0")}`;
+                    }
+                    return "";
+                };
+
                 const jsonRes = await fetchGemini({
                     contents: [{
                         role: "user",
                         parts: [
-                            { text: "Analiza esta factura o ticket en español. Primero identifica el tipo de recibo en billType: 'telecom' (fibra, internet, líneas móviles, TV, Netflix, Movistar, O2, Digi, Vodafone, Orange, MásMóvil), 'energia' (luz, electricidad, gas, agua), o 'general' (supermercado, colegio, seguros, impuestos, gasolina, otros). La categoría debe ser exactamente una de: Vivienda, Alimentación, Transporte, Suministros, Telecomunicaciones, Hijos / Educación, Impuestos y Seguros, Ocio, Ahorro, Otros. Reglas obligatorias: 1) Si billType es 'telecom', pon en fixedCost la cuota base de fibra y líneas móviles (€), en extrasCost el importe de TV/streaming/Netflix/dispositivos a plazos (€), en usageAmount el importe en euros de consumos adicionales fuera de tarifa (0 si no hay), y deja usageUnit y unitPrice vacíos. 2) Si billType es 'energia', pon en usageAmount el consumo numérico (kWh o m3), en usageUnit la unidad ('kWh' o 'm³'), en unitPrice la tarifa (€/ud) y en fixedCost el término fijo/potencia e impuestos." },
+                            { text: "Analiza esta factura o ticket en español. Extrae siempre la fecha exacta de compra o emisión del ticket/factura en formato estricto AAAA-MM-DD dentro de date (por ejemplo, si el ticket de Mercadona pone 10/12/2026 19:24, devuelve 2026-12-10). Identifica el tipo de recibo en billType: 'telecom' (fibra, internet, líneas móviles, TV, Netflix, Movistar, O2, Digi, Vodafone, Orange, MásMóvil), 'energia' (luz, electricidad, gas, agua), o 'general' (supermercado, colegio, seguros, impuestos, gasolina, otros). La categoría debe ser exactamente una de: Vivienda, Alimentación, Transporte, Suministros, Telecomunicaciones, Hijos / Educación, Impuestos y Seguros, Ocio, Ahorro, Otros. Reglas obligatorias: 1) Si billType es 'telecom', pon en fixedCost la cuota base de fibra y líneas móviles (€), en extrasCost el importe de TV/streaming/Netflix/dispositivos a plazos (€), en usageAmount el importe en euros de consumos adicionales fuera de tarifa (0 si no hay), y deja usageUnit y unitPrice vacíos. 2) Si billType es 'energia', pon en usageAmount el consumo numérico (kWh o m3), en usageUnit la unidad ('kWh' o 'm³'), en unitPrice la tarifa (€/ud) y en fixedCost el término fijo/potencia e impuestos. 3) Si es un ticket de supermercado, pon el nombre del comercio en provider y resume en summaryNotes los artículos más caros o destacados de la compra." },
                             { inlineData: { mimeType, data: base64 } }
                         ]
                     }],
@@ -2120,7 +2135,8 @@
 
                 const parsed = JSON.parse(jsonRes.candidates[0].content.parts[0].text);
                 if (parsed.totalAmount) document.getElementById("tx-amount").value = Number(parsed.totalAmount).toFixed(2).replace(".", ",");
-                if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) document.getElementById("tx-date").value = parsed.date;
+                const cleanDate = normalizeAIDate(parsed.date);
+                if (cleanDate) document.getElementById("tx-date").value = cleanDate;
                 if (parsed.concept || parsed.provider) document.getElementById("tx-concept").value = parsed.concept || `Factura ${parsed.provider}`;
 
                 let chosenCat = (parsed.category && CATEGORIES[parsed.category]) ? parsed.category : document.getElementById("tx-category").value;
@@ -2138,7 +2154,8 @@
                 document.getElementById("inv-notes").value = parsed.summaryNotes || "";
 
                 document.getElementById("tx-invoice-details").open = true;
-                toast("Factura leída y rellenada con IA");
+                const dateLabel = cleanDate ? ` · Fecha: ${cleanDate.split("-").reverse().join("/")}` : "";
+                toast(`Leído con IA${dateLabel}`);
             } catch (e) {
                 if (e && e.code === "NO_KEY") {
                     toast("Pega tu API Key gratuita de Gemini en Ajustes para usar IA en GitHub", true);
