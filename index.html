@@ -1616,14 +1616,22 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t theme-border">
-                        <button type="button" data-toggle-group="${esc(g.key)}" class="touch-target py-2 rounded-xl theme-elevated theme-text text-xs font-extrabold">
-                            ${isOpen ? `▴ Ocultar (${g.items.length})` : `📂 Ver ${g.items.length} tickets`}
-                        </button>
-                        <button type="button" data-add-sub-cat="${esc(g.category)}" data-add-sub-name="${esc(g.name)}" data-add-sub-acc="${esc(g.account)}" class="touch-target py-2 rounded-xl theme-accent-soft border text-xs font-extrabold">
-                            + Añadir ticket
-                        </button>
-                    </div>
+                    ${showActions ? `
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t theme-border">
+                            <button type="button" data-toggle-group="${esc(g.key)}" class="touch-target py-2 rounded-xl theme-elevated theme-text text-xs font-extrabold">
+                                ${isOpen ? `▴ Ocultar (${g.items.length})` : `📂 Ver ${g.items.length} tickets`}
+                            </button>
+                            <button type="button" data-add-sub-cat="${esc(g.category)}" data-add-sub-name="${esc(g.name)}" data-add-sub-acc="${esc(g.account)}" class="touch-target py-2 rounded-xl theme-accent-soft border text-xs font-extrabold">
+                                + Añadir ticket
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="pt-2 border-t theme-border">
+                            <button type="button" data-toggle-group="${esc(g.key)}" class="touch-target w-full py-2 rounded-xl theme-elevated theme-text text-xs font-extrabold">
+                                ${isOpen ? `▴ Ocultar (${g.items.length})` : `📂 Ver ${g.items.length} tickets`}
+                            </button>
+                        </div>
+                    `}
 
                     ${isOpen ? `<div class="space-y-2 pt-1">${g.items.map(item => buildCardHTML(item, showActions, true)).join("")}</div>` : ""}
                 </div>`;
