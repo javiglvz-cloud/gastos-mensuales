@@ -435,6 +435,7 @@
                         <div class="rounded-2xl bg-black/20 border border-white/10 p-3">
                             <p class="text-[11px] font-semibold text-emerald-200/80">↑ Ingresos</p>
                             <p id="kpi-income" class="font-display text-lg font-extrabold text-white mt-0.5">0,00 €</p>
+                            <p id="kpi-income-carried" class="hidden text-[10px] font-bold text-emerald-200/90 mt-0.5 truncate"></p>
                         </div>
                         <div class="rounded-2xl bg-black/20 border border-white/10 p-3">
                             <p class="text-[11px] font-semibold text-rose-200/90">↓ Gastos</p>
@@ -621,7 +622,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <h3 class="text-sm font-extrabold theme-text">Nómina a final de mes</h3>
-                            <p class="text-xs theme-subtext mt-0.5">Si cobras a partir del día 24, asigna el ingreso al presupuesto del mes siguiente.</p>
+                            <p class="text-xs theme-subtext mt-0.5">Si cobras a partir del día 24, queda registrada en su fecha y se suma al presupuesto del mes siguiente.</p>
                         </div>
                         <button id="btn-toggle-payday-rule" type="button" class="touch-target px-3.5 py-2 rounded-full text-xs font-extrabold shrink-0 theme-accent-soft border">
                             Activado ✓
@@ -636,7 +637,7 @@
                         <span id="api-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold theme-elevated theme-subtext">Entorno</span>
                     </div>
                     <p class="text-xs theme-subtext leading-relaxed">
-                        Pega tu clave gratuita de Google AI Studio (<code class="font-mono">AIzaSy...</code>) para escanear tickets y comparar facturas desde GitHub Pages. Se guarda solo en tu móvil.
+                        Pega tu clave gratuita de Google AI Studio (<code class="font-mono">AIzaSy...</code>) para escanear tickets, nóminas y comparar facturas desde GitHub Pages. Se guarda solo en tu móvil.
                     </p>
                     <input id="gemini-api-input" type="password" placeholder="AIzaSy..." class="touch-target w-full px-3.5 py-2.5 rounded-2xl theme-input text-sm font-mono outline-none">
                     <div class="grid grid-cols-2 gap-2">
@@ -759,7 +760,7 @@
                 <!-- Adjuntar Factura PDF o Foto -->
                 <div class="rounded-2xl theme-elevated border p-3 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold theme-text">Factura o Ticket (PDF / Foto)</span>
+                        <span class="text-xs font-extrabold theme-text">Factura, Nómina o Ticket (PDF / Foto)</span>
                         <span class="text-[11px] theme-accent-text font-bold">Lectura IA</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -791,7 +792,7 @@
                         </div>
                         <button id="btn-ai-scan" type="button" class="touch-target w-full py-2.5 rounded-xl bg-emerald-400 active:bg-emerald-300 text-emerald-950 text-xs font-extrabold flex items-center justify-center gap-1.5">
                             <span>✨</span>
-                            <span>Leer factura con IA (importe, fecha y detalle)</span>
+                            <span>Leer documento con IA (importe, fecha y detalle)</span>
                         </button>
                     </div>
                 </div>
@@ -811,8 +812,8 @@
                 <!-- Asignación de mes del presupuesto (solo para Ingresos) -->
                 <div id="income-budget-box" class="hidden rounded-2xl theme-elevated border p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold theme-text">¿Para qué mes es este ingreso?</span>
-                        <span class="text-[10px] font-bold theme-accent-text">Cobro fin de mes</span>
+                        <span class="text-xs font-extrabold theme-text">¿Dónde sumar este ingreso?</span>
+                        <span class="text-[10px] font-bold theme-accent-text">Queda en su fecha</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <button id="budget-opt-same" type="button" class="touch-target px-2.5 py-2 rounded-xl border text-xs font-extrabold truncate">
@@ -844,7 +845,7 @@
 
                     <div>
                         <label class="block text-xs font-bold theme-subtext mb-1">Subcategoría / Comercio <span class="font-normal theme-muted">(agrupa tickets)</span></label>
-                        <input id="tx-subcategory" type="text" placeholder="Ej: Mercadona, Caprabo, Recibo Luz, Movistar..." class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-bold outline-none">
+                        <input id="tx-subcategory" type="text" placeholder="Ej: Mercadona, Caprabo, Recibo Luz, Nómina..." class="touch-target w-full px-3.5 py-3 rounded-2xl theme-input font-bold outline-none">
                         <div id="subcategory-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1.5"></div>
                     </div>
                 </div>
@@ -1179,6 +1180,96 @@
             deferredPrompt: null
         };
 
+        let toastTimer = null;
+        function toast(msg) {
+            const el = document.getElementById("toast");
+            if (!el) return;
+            el.textContent = msg;
+            el.style.opacity = "1";
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.style.opacity = "0";
+            }, 3000);
+        }
+
+        function loadState() {
+            const raw = safeGet(KEY_TX, null);
+            if (raw === null) {
+                state.transactions = buildDemoTransactions();
+                state.isDemo = true;
+                saveState();
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                state.transactions = Array.isArray(parsed) ? parsed : [];
+                state.isDemo = safeGet(KEY_DEMO, "0") === "1";
+            } catch (e) {
+                state.transactions = buildDemoTransactions();
+                state.isDemo = true;
+                saveState();
+            }
+        }
+
+        function saveState() {
+            safeSet(KEY_TX, JSON.stringify(state.transactions));
+            safeSet(KEY_DEMO, state.isDemo ? "1" : "0");
+        }
+
+        function applyTheme(mode) {
+            const validMode = ["system", "light", "dark"].includes(mode) ? mode : "system";
+            safeSet(KEY_THEME, validMode);
+            const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+            const useDark = validMode === "dark" || (validMode === "system" && prefersDark);
+            document.documentElement.classList.toggle("dark", useDark);
+
+            const meta = document.getElementById("meta-theme-color");
+            if (meta) meta.setAttribute("content", useDark ? "#111413" : "#f4f7f5");
+
+            const iconMap = { system: "🌓", light: "☀️", dark: "🌙" };
+            const cycleIcon = document.getElementById("theme-cycle-icon");
+            if (cycleIcon) cycleIcon.textContent = iconMap[validMode] || "🌓";
+
+            ["system", "light", "dark"].forEach(opt => {
+                const btn = document.getElementById(`theme-opt-${opt}`);
+                if (!btn) return;
+                if (opt === validMode) {
+                    btn.className = "touch-target py-2.5 rounded-2xl border border-transparent bg-[var(--secondary-container)] text-[var(--on-secondary-container)] text-xs font-extrabold";
+                } else {
+                    btn.className = "touch-target py-2.5 rounded-2xl border theme-elevated theme-subtext text-xs font-extrabold";
+                }
+            });
+        }
+
+        function setAccountFilter(acc) {
+            state.selectedAccount = ["all", "comun", "personal"].includes(acc) ? acc : "all";
+            const labels = {
+                all: state.selectedAccount === "all" ? "✓ Todas" : "Todas",
+                comun: state.selectedAccount === "comun" ? "✓ 👥 Común" : "👥 Común",
+                personal: state.selectedAccount === "personal" ? "✓ 👤 Personal" : "👤 Personal"
+            };
+            ["all", "comun", "personal"].forEach(k => {
+                const btn = document.getElementById(`acc-filter-${k}`);
+                if (!btn) return;
+                btn.textContent = labels[k];
+                btn.className = k === state.selectedAccount
+                    ? "min-h-[36px] rounded-full text-xs font-extrabold transition bg-[var(--secondary-container)] text-[var(--on-secondary-container)]"
+                    : "min-h-[36px] rounded-full text-xs font-extrabold transition theme-subtext";
+            });
+            renderAll();
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            ["resumen", "movimientos", "comparar", "ajustes"].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const nav = document.getElementById(`nav-btn-${t}`);
+                if (view) view.classList.toggle("hidden", t !== tab);
+                if (nav) nav.classList.toggle("active", t === tab);
+            });
+            if (tab === "comparar") renderCompareView();
+        }
+
         function esc(str) {
             return String(str || "")
                 .replace(/&/g, "&amp;")
@@ -1244,105 +1335,28 @@
             return (tx.date || "").slice(0, 7);
         }
 
-        function getMonthTx(ym) {
+        function getMonthBudgetTx(ym) {
             return state.transactions
                 .filter(t => getEffectiveMonth(t) === ym)
                 .filter(t => state.selectedAccount === "all" || normalizeAccount(t.account) === state.selectedAccount)
                 .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         }
 
-        function toast(msg) {
-            const el = document.getElementById("toast");
-            el.textContent = msg;
-            el.classList.remove("opacity-0");
-            clearTimeout(toast._timer);
-            toast._timer = setTimeout(() => el.classList.add("opacity-0"), 2800);
-        }
-
-        function loadState() {
-            const rawTx = safeGet(KEY_TX, null);
-            const rawDemo = safeGet(KEY_DEMO, null);
-            if (rawTx !== null) {
-                try {
-                    const parsed = JSON.parse(rawTx);
-                    if (Array.isArray(parsed)) {
-                        state.transactions = parsed;
-                        state.isDemo = rawDemo === "1";
-                        return;
-                    }
-                } catch (e) {}
-            }
-            state.transactions = buildDemoTransactions();
-            state.isDemo = true;
-            saveState();
-        }
-
-        function saveState() {
-            safeSet(KEY_TX, JSON.stringify(state.transactions));
-            safeSet(KEY_DEMO, state.isDemo ? "1" : "0");
-        }
-
-        // ---------------- TEMA CLARO / OSCURO ----------------
-        function applyTheme(mode) {
-            safeSet(KEY_THEME, mode);
-            const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-            const useDark = mode === "dark" || (mode === "system" && prefersDark);
-            document.documentElement.classList.toggle("dark", useDark);
-
-            const meta = document.getElementById("meta-theme-color");
-            if (meta) meta.setAttribute("content", useDark ? "#111413" : "#f4f7f5");
-
-            const cycleIcon = document.getElementById("theme-cycle-icon");
-            if (cycleIcon) {
-                cycleIcon.textContent = mode === "system" ? "🌓" : (mode === "dark" ? "🌙" : "☀️");
-            }
-
-            ["system", "light", "dark"].forEach(opt => {
-                const btn = document.getElementById(`theme-opt-${opt}`);
-                if (!btn) return;
-                if (opt === mode) {
-                    btn.className = "touch-target py-2.5 rounded-2xl border border-transparent bg-[var(--secondary-container)] text-[var(--on-secondary-container)] text-xs font-extrabold";
-                } else {
-                    btn.className = "touch-target py-2.5 rounded-2xl border theme-surface theme-subtext theme-border text-xs font-extrabold";
+        function getMonthTx(ym) {
+            const byAccount = state.transactions.filter(
+                t => state.selectedAccount === "all" || normalizeAccount(t.account) === state.selectedAccount
+            );
+            const result = [];
+            byAccount.forEach(t => {
+                const rawMonth = (t.date || "").slice(0, 7);
+                const effMonth = getEffectiveMonth(t);
+                if (rawMonth === ym) {
+                    result.push({ ...t, _carriedIn: false });
+                } else if (t.type === "income" && effMonth === ym) {
+                    result.push({ ...t, _carriedIn: true });
                 }
             });
-        }
-
-        // ---------------- NAVEGACIÓN Y FILTRO DE CUENTA ----------------
-        function switchTab(tab) {
-            state.activeTab = tab;
-            ["resumen", "movimientos", "comparar", "ajustes"].forEach(name => {
-                document.getElementById(`view-${name}`).classList.toggle("hidden", name !== tab);
-                const navBtn = document.getElementById(`nav-btn-${name}`);
-                if (navBtn) navBtn.classList.toggle("active", name === tab);
-            });
-            if (tab === "comparar") {
-                state.compareCurrent = state.selectedMonth;
-                state.compareBase = shiftMonth(state.selectedMonth, -1);
-                renderCompareView();
-            }
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-
-        function setAccountFilter(acc) {
-            state.selectedAccount = acc;
-            const map = {
-                all: { id: "acc-filter-all", activeLabel: "✓ Todas", idleLabel: "Todas" },
-                comun: { id: "acc-filter-comun", activeLabel: "✓ 👥 Común", idleLabel: "👥 Común" },
-                personal: { id: "acc-filter-personal", activeLabel: "✓ 👤 Personal", idleLabel: "👤 Personal" }
-            };
-            Object.keys(map).forEach(k => {
-                const btn = document.getElementById(map[k].id);
-                if (!btn) return;
-                if (k === acc) {
-                    btn.textContent = map[k].activeLabel;
-                    btn.className = "min-h-[36px] rounded-full text-xs font-extrabold transition bg-[var(--secondary-container)] text-[var(--on-secondary-container)]";
-                } else {
-                    btn.textContent = map[k].idleLabel;
-                    btn.className = "min-h-[36px] rounded-full text-xs font-extrabold transition theme-subtext";
-                }
-            });
-            renderAll();
+            return result.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         }
 
         // ---------------- RENDERIZADO PRINCIPAL ----------------
@@ -1355,7 +1369,8 @@
             document.getElementById("kpi-account-badge").textContent = accBadgeMap[state.selectedAccount] || "Todas";
 
             const monthList = getMonthTx(state.selectedMonth);
-            const activeList = monthList.filter(t => !t.pending);
+            const budgetList = getMonthBudgetTx(state.selectedMonth);
+            const activeBudgetList = budgetList.filter(t => !t.pending);
             const pendingList = monthList.filter(t => t.pending);
 
             const pendingAlert = document.getElementById("pending-alert");
@@ -1367,34 +1382,34 @@
                 pendingAlert.classList.add("hidden");
             }
 
-            const income = activeList.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
-            const expense = activeList.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+            const income = activeBudgetList.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+            const expense = activeBudgetList.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
             const balance = income - expense;
+
+            const carriedOutToNext = monthList
+                .filter(t => t.type === "income" && !t.pending && !t._carriedIn && getEffectiveMonth(t) !== state.selectedMonth)
+                .reduce((s, t) => s + Number(t.amount || 0), 0);
 
             document.getElementById("kpi-balance").textContent = formatEUR(balance);
             document.getElementById("kpi-income").textContent = formatEUR(income);
+            const carriedEl = document.getElementById("kpi-income-carried");
+            if (carriedOutToNext > 0) {
+                const nextYmLabel = formatMonthLabel(shiftMonth(state.selectedMonth, 1));
+                carriedEl.textContent = `+${formatEUR(carriedOutToNext)} → ${nextYmLabel}`;
+                carriedEl.classList.remove("hidden");
+            } else {
+                carriedEl.classList.add("hidden");
+            }
             document.getElementById("kpi-expense").textContent = formatEUR(expense);
 
             const pct = income > 0 ? Math.min(100, (expense / income) * 100) : (expense > 0 ? 100 : 0);
             document.getElementById("kpi-pct-text").textContent = `${pct.toFixed(1).replace(".", ",")}%`;
             const pctBar = document.getElementById("kpi-pct-bar");
-            pctBar.style.width = `${pct}%`;
-            pctBar.className = `h-full rounded-full transition-all duration-300 ${pct > 90 ? "bg-rose-400" : pct > 75 ? "bg-amber-300" : "bg-emerald-300"}`;
+            pctBar.style.width = `${pct.toFixed(1)}%`;
+            pctBar.className = `h-full rounded-full transition-all duration-300 ${pct > 95 ? "bg-rose-400" : pct > 80 ? "bg-amber-300" : "bg-emerald-300"}`;
 
-            // VS Mes Anterior
-            const prevYm = shiftMonth(state.selectedMonth, -1);
-            const prevExp = getMonthTx(prevYm)
-                .filter(t => t.type === "expense" && !t.pending)
-                .reduce((s, t) => s + Number(t.amount || 0), 0);
-            const diff = expense - prevExp;
-            const diffPct = prevExp > 0 ? (diff / prevExp) * 100 : (expense > 0 ? 100 : 0);
-            const sign = diff > 0 ? "+" : "";
-            const vsAmtEl = document.getElementById("vs-prev-amount");
-            vsAmtEl.textContent = `${sign}${formatEUR(diff)} (${sign}${diffPct.toFixed(1).replace(".", ",")}%)`;
-            vsAmtEl.className = `font-display text-base font-extrabold mt-0.5 ${diff > 0 ? "text-rose-500" : "theme-accent-text"}`;
-            document.getElementById("vs-prev-label").textContent = `Frente a ${formatMonthLabel(prevYm)} (${formatEUR(prevExp)})`;
-
-            renderDonutChart(activeList.filter(t => t.type === "expense"), expense);
+            renderVsPrev(expense);
+            renderDonut(activeBudgetList.filter(t => t.type === "expense"), expense);
             renderRecent(monthList);
             renderMovementsList(monthList);
             renderCompareView();
@@ -1402,118 +1417,137 @@
             refreshPaydayRuleUI();
         }
 
-        function renderDonutChart(expenses, totalExpense) {
+        function renderVsPrev(currExpense) {
+            const prevYm = shiftMonth(state.selectedMonth, -1);
+            const prevExp = getMonthBudgetTx(prevYm)
+                .filter(t => t.type === "expense" && !t.pending)
+                .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+            const diff = currExpense - prevExp;
+            const pct = prevExp > 0 ? (diff / prevExp) * 100 : (currExpense > 0 ? 100 : 0);
+            const sign = diff > 0 ? "+" : "";
+            const amtEl = document.getElementById("vs-prev-amount");
+            amtEl.textContent = `${sign}${formatEUR(diff)} (${sign}${pct.toFixed(1).replace(".", ",")}%) vs ${formatMonthLabel(prevYm)}`;
+            amtEl.className = `font-display text-sm font-extrabold mt-0.5 ${diff > 0 ? "text-rose-500" : diff < 0 ? "theme-accent-text" : "theme-text"}`;
+        }
+
+        function renderDonut(expenseList, totalExpense) {
             const svg = document.getElementById("donut-svg");
             const legend = document.getElementById("donut-legend");
-            document.getElementById("donut-center-label").textContent = "Total Gasto";
-            document.getElementById("donut-center-value").textContent = formatEUR(totalExpense);
+            const centerLabel = document.getElementById("donut-center-label");
+            const centerVal = document.getElementById("donut-center-value");
 
-            if (!expenses.length || totalExpense <= 0) {
-                svg.innerHTML = `<circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--donut-track)" stroke-width="5"></circle>`;
-                legend.innerHTML = `<p class="text-xs text-center theme-muted py-3">Sin gastos registrados este mes.</p>`;
+            const catTotals = Object.keys(CATEGORIES).map(cat => {
+                const items = expenseList.filter(t => t.category === cat);
+                const sum = items.reduce((s, t) => s + Number(t.amount || 0), 0);
+                return { cat, sum, items, info: CATEGORIES[cat] };
+            }).filter(r => r.sum > 0).sort((a, b) => b.sum - a.sum);
+
+            if (!catTotals.some(r => r.cat === state.expandedDonutCat)) {
+                state.expandedDonutCat = null;
+            }
+
+            let circles = `<circle cx="21" cy="21" r="15.9155" fill="transparent" stroke="var(--donut-track)" stroke-width="4.2"></circle>`;
+            let offset = 0;
+            catTotals.forEach(r => {
+                const pct = totalExpense > 0 ? (r.sum / totalExpense) * 100 : 0;
+                const isSelected = state.expandedDonutCat === r.cat;
+                circles += `<circle data-donut-cat="${esc(r.cat)}" cx="21" cy="21" r="15.9155" fill="transparent" stroke="${r.info.color}" stroke-width="${isSelected ? "5.2" : "4.2"}" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${-offset}" class="cursor-pointer transition-all"></circle>`;
+                offset += pct;
+            });
+            svg.innerHTML = circles;
+
+            if (state.expandedDonutCat) {
+                const sel = catTotals.find(r => r.cat === state.expandedDonutCat);
+                centerLabel.textContent = sel ? sel.cat : "Total Gasto";
+                centerVal.textContent = formatEUR(sel ? sel.sum : totalExpense);
+            } else {
+                centerLabel.textContent = "Total Gasto";
+                centerVal.textContent = formatEUR(totalExpense);
+            }
+
+            if (!catTotals.length) {
+                legend.innerHTML = `<p class="text-xs text-center theme-muted py-2">Sin gastos registrados en este mes.</p>`;
                 return;
             }
 
-            const byCat = {};
-            const subByCat = {};
-            expenses.forEach(e => {
-                const amt = Number(e.amount || 0);
-                byCat[e.category] = (byCat[e.category] || 0) + amt;
-                if (!subByCat[e.category]) subByCat[e.category] = {};
-                const subName = getSubcategoryName(e);
-                subByCat[e.category][subName] = (subByCat[e.category][subName] || 0) + amt;
-            });
+            legend.innerHTML = catTotals.map(r => {
+                const pct = totalExpense > 0 ? ((r.sum / totalExpense) * 100).toFixed(1).replace(".", ",") : "0,0";
+                const isOpen = state.expandedDonutCat === r.cat;
 
-            const sorted = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-            let cumulative = 0;
-            const circles = [`<circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--donut-track)" stroke-width="5"></circle>`];
-
-            sorted.forEach(([cat, amt]) => {
-                const pct = (amt / totalExpense) * 100;
-                const info = CATEGORIES[cat] || CATEGORIES["Otros"];
-                const dash = `${pct.toFixed(2)} ${(100 - pct).toFixed(2)}`;
-                const offset = (100 - cumulative).toFixed(2);
-                circles.push(
-                    `<circle data-slice-cat="${esc(cat)}" cx="21" cy="21" r="15.915" fill="transparent" stroke="${info.color}" stroke-width="5.2" stroke-dasharray="${dash}" stroke-dashoffset="${offset}" class="cursor-pointer transition-opacity hover:opacity-80"></circle>`
-                );
-                cumulative += pct;
-            });
-
-            svg.innerHTML = circles.join("");
-
-            legend.innerHTML = sorted.map(([cat, amt]) => {
-                const pct = (amt / totalExpense) * 100;
-                const info = CATEGORIES[cat] || CATEGORIES["Otros"];
-                const subs = Object.entries(subByCat[cat] || {}).sort((a, b) => b[1] - a[1]);
-                const isExpanded = state.expandedDonutCat === cat;
-
-                const subRowsHTML = isExpanded && subs.length > 0 ? `
-                    <div class="mt-2 pt-2 border-t theme-border space-y-1 pl-6">
-                        ${subs.map(([sName, sAmt]) => `
-                            <div class="flex items-center justify-between text-[11px]">
-                                <span class="theme-subtext truncate">↳ ${esc(sName)}</span>
-                                <span class="font-bold theme-text shrink-0">${formatEUR(sAmt)}</span>
-                            </div>
-                        `).join("")}
-                    </div>` : "";
+                let subHTML = "";
+                if (isOpen) {
+                    const subMap = new Map();
+                    r.items.forEach(t => {
+                        const name = getSubcategoryName(t);
+                        const k = normalizeGroupKey(name);
+                        if (!subMap.has(k)) subMap.set(k, { name, total: 0, count: 0 });
+                        const entry = subMap.get(k);
+                        entry.total += Number(t.amount || 0);
+                        entry.count += 1;
+                    });
+                    const subs = Array.from(subMap.values()).sort((a, b) => b.total - a.total);
+                    subHTML = `
+                        <div class="mt-2 pt-2 border-t theme-border space-y-1 pl-7">
+                            ${subs.map(s => `
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="theme-subtext font-semibold truncate">${esc(s.name)} ${s.count > 1 ? `(${s.count})` : ""}</span>
+                                    <span class="theme-text font-extrabold shrink-0">${formatEUR(s.total)}</span>
+                                </div>
+                            `).join("")}
+                        </div>`;
+                }
 
                 return `
-                    <div data-legend-cat="${esc(cat)}" class="rounded-2xl theme-elevated border px-3 py-2.5 cursor-pointer">
+                    <div data-donut-cat="${esc(r.cat)}" class="rounded-2xl theme-elevated border px-3 py-2 cursor-pointer transition">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${info.color}"></span>
-                                <span class="text-sm shrink-0">${info.icon}</span>
-                                <span class="text-xs font-extrabold theme-text truncate">${esc(cat)}</span>
-                                ${subs.length > 1 ? `<span class="text-[10px] font-bold theme-muted">(${subs.length})</span>` : ""}
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${r.info.color}"></span>
+                                <span class="text-sm shrink-0">${r.info.icon}</span>
+                                <span class="text-xs font-extrabold theme-text truncate">${esc(r.cat)}</span>
                             </div>
                             <div class="text-right shrink-0">
-                                <span class="text-xs font-extrabold theme-text">${formatEUR(amt)}</span>
-                                <span class="text-[11px] theme-muted ml-1">${pct.toFixed(0)}%</span>
+                                <span class="text-xs font-black theme-text">${formatEUR(r.sum)}</span>
+                                <span class="text-[11px] font-bold theme-muted ml-1">${pct}%</span>
                             </div>
                         </div>
-                        ${subRowsHTML}
+                        ${subHTML}
                     </div>`;
             }).join("");
 
-            svg.querySelectorAll("[data-slice-cat]").forEach(el => {
-                el.addEventListener("click", () => {
-                    const c = el.getAttribute("data-slice-cat");
-                    document.getElementById("donut-center-label").textContent = c;
-                    document.getElementById("donut-center-value").textContent = formatEUR(byCat[c] || 0);
-                    state.expandedDonutCat = state.expandedDonutCat === c ? null : c;
-                    renderDonutChart(expenses, totalExpense);
-                });
+            const toggleCat = (cat) => {
+                state.expandedDonutCat = state.expandedDonutCat === cat ? null : cat;
+                renderDonut(expenseList, totalExpense);
+            };
+            svg.querySelectorAll("[data-donut-cat]").forEach(el => {
+                el.addEventListener("click", () => toggleCat(el.getAttribute("data-donut-cat")));
             });
-
-            legend.querySelectorAll("[data-legend-cat]").forEach(el => {
-                el.addEventListener("click", () => {
-                    const c = el.getAttribute("data-legend-cat");
-                    document.getElementById("donut-center-label").textContent = c;
-                    document.getElementById("donut-center-value").textContent = formatEUR(byCat[c] || 0);
-                    state.expandedDonutCat = state.expandedDonutCat === c ? null : c;
-                    renderDonutChart(expenses, totalExpense);
-                });
+            legend.querySelectorAll("[data-donut-cat]").forEach(el => {
+                el.addEventListener("click", () => toggleCat(el.getAttribute("data-donut-cat")));
             });
         }
 
+        // ---------------- TARJETAS Y AGRUPACIÓN POR SUBCATEGORÍA ----------------
         function buildCardHTML(tx, showActions, compactInsideGroup) {
-            const catInfo = CATEGORIES[tx.category] || CATEGORIES["Otros"];
             const isExp = tx.type === "expense";
             const isPending = Boolean(tx.pending);
-            const acc = normalizeAccount(tx.account);
             const subTitle = getSubcategoryName(tx);
-            const detailNote = (tx.concept && tx.concept.trim() && normalizeGroupKey(tx.concept) !== normalizeGroupKey(subTitle))
-                ? tx.concept.trim()
-                : "";
-
+            const detailNote = (tx.concept && normalizeGroupKey(tx.concept) !== normalizeGroupKey(subTitle)) ? tx.concept.trim() : "";
+            const catInfo = CATEGORIES[tx.category] || CATEGORIES["Otros"];
+            const acc = normalizeAccount(tx.account);
             const accBadge = acc === "personal"
                 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-extrabold">👤 Personal</span>`
-                : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">👥 Común</span>`;
+                : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-violet-500/15 text-violet-600 dark:text-violet-300 text-[10px] font-extrabold">👥 Común</span>`;
+
             const effMonth = getEffectiveMonth(tx);
             const rawMonth = (tx.date || "").slice(0, 7);
-            const budgetBadge = (!isExp && effMonth && rawMonth && effMonth !== rawMonth)
-                ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">➡️ Para ${esc(formatMonthLabel(effMonth))}</span>`
-                : "";
+            let budgetBadge = "";
+            if (!isExp && effMonth && rawMonth && effMonth !== rawMonth) {
+                budgetBadge = tx._carriedIn
+                    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">⬅️ De ${esc(formatMonthLabel(rawMonth))}</span>`
+                    : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">➡️ Suma a ${esc(formatMonthLabel(effMonth))}</span>`;
+            }
+            const dateLabel = tx._carriedIn ? `Cobrada el ${tx.date}` : tx.date;
             const pendingBadge = isPending
                 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-extrabold">⏳ Pendiente</span>`
                 : "";
@@ -1540,7 +1574,7 @@
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm font-extrabold theme-text truncate">${esc(subTitle)}${detailNote ? ` <span class="font-normal theme-subtext">· ${esc(detailNote)}</span>` : ""}</p>
                                 <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                                    <span class="text-[11px] font-semibold theme-subtext">${esc(tx.date)} · ${esc(tx.category)}</span>
+                                    <span class="text-[11px] font-semibold theme-subtext">${esc(dateLabel)} · ${esc(tx.category)}</span>
                                     ${accBadge}
                                     ${budgetBadge}
                                     ${pendingBadge}
@@ -1732,9 +1766,7 @@
 
             const groups = groupTransactions(filtered);
             document.getElementById("filtered-count").textContent = `${groups.length} grupo${groups.length === 1 ? "" : "s"} · ${filtered.length} ticket${filtered.length === 1 ? "" : "s"}`;
-
             el.innerHTML = groups.map(g => buildGroupCardHTML(g, true)).join("");
-
             attachCardEvents(el);
         }
 
@@ -1758,8 +1790,8 @@
             currSel.innerHTML = months.map(m => `<option value="${m}" ${m === state.compareCurrent ? "selected" : ""}>${formatMonthLabel(m)}</option>`).join("");
             baseSel.innerHTML = months.map(m => `<option value="${m}" ${m === state.compareBase ? "selected" : ""}>${formatMonthLabel(m)}</option>`).join("");
 
-            const currExp = getMonthTx(state.compareCurrent).filter(t => t.type === "expense" && !t.pending);
-            const baseExp = getMonthTx(state.compareBase).filter(t => t.type === "expense" && !t.pending);
+            const currExp = getMonthBudgetTx(state.compareCurrent).filter(t => t.type === "expense" && !t.pending);
+            const baseExp = getMonthBudgetTx(state.compareBase).filter(t => t.type === "expense" && !t.pending);
 
             const totalCurr = currExp.reduce((s, t) => s + Number(t.amount || 0), 0);
             const totalBase = baseExp.reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -1776,7 +1808,6 @@
             pctBadge.textContent = `${sign}${diffPct.toFixed(1).replace(".", ",")}%`;
             pctBadge.className = `px-3 py-1.5 rounded-full text-xs font-extrabold ${diff > 0 ? "theme-badge-red" : "theme-accent-soft border"}`;
 
-            // Agrupar por subcategoría / proveedor
             const provMap = new Map();
             const addGroupItem = (list, bucket) => {
                 list.forEach(t => {
@@ -1825,7 +1856,6 @@
                 }).join("");
             }
 
-            // Variación por categoría
             const catContainer = document.getElementById("comp-categories-list");
             const catRows = Object.keys(CATEGORIES).map(cat => {
                 const cAmt = currExp.filter(t => t.category === cat).reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -2120,7 +2150,7 @@
                     base64
                 };
                 renderAttachmentPreview();
-                toast("Archivo adjuntado. Pulsa «Leer factura con IA»");
+                toast("Archivo adjuntado. Pulsa «Leer documento con IA»");
             };
             reader.readAsDataURL(file);
         }
@@ -2168,10 +2198,9 @@
 
         async function callGeminiAPI(parts) {
             const apiKey = getGeminiKey();
-            if (!apiKey) {
-                throw new Error("NO_API_KEY");
-            }
-            const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+            const models = apiKey
+                ? ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview"]
+                : ["gemini-3-flash-preview"];
             let lastErr = null;
             for (const model of models) {
                 try {
@@ -2194,23 +2223,28 @@
                     lastErr = e;
                 }
             }
-            throw lastErr || new Error("Error al conectar con Gemini");
+            if (!apiKey) throw new Error("NO_API_KEY");
+            throw lastErr || new Error("API_ERROR");
         }
 
         async function scanInvoiceWithAI() {
-            if (!state.draftAttachment) return;
+            if (!state.draftAttachment) {
+                toast("Adjunta primero un PDF o foto de factura");
+                return;
+            }
             const btn = document.getElementById("btn-ai-scan");
             const origHTML = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<span>⏳</span><span>Analizando factura con IA...</span>`;
+            btn.innerHTML = `<span>⏳</span><span>Leyendo documento con IA...</span>`;
 
-            const prompt = `Analiza esta factura o ticket español y responde ÚNICAMENTE con un objeto JSON válido (sin markdown ni texto extra) con esta estructura:
+            const prompt = `Analiza esta factura, nómina o ticket español y responde ÚNICAMENTE con un objeto JSON válido (sin markdown ni texto extra) con esta estructura:
 {
-  "totalAmount": número decimal con punto (ej. 45.80),
-  "date": "YYYY-MM-DD" (extrae la fecha exacta impresa en el ticket o factura),
+  "type": "income" si es una nómina, recibo de salarios, abono o ingreso, o "expense" si es un gasto o factura,
+  "totalAmount": número decimal con punto (ej. 45.80; si es una nómina usa el líquido a percibir),
+  "date": "YYYY-MM-DD" (extrae la fecha exacta impresa en el ticket, factura o nómina),
   "category": una de ["Vivienda","Alimentación","Transporte","Suministros","Telecomunicaciones","Hijos / Educación","Impuestos y Seguros","Ocio","Ahorro","Otros"],
-  "subcategory": "Nombre limpio del comercio o recibo para agrupar (ej. Mercadona, Caprabo, Movistar, Recibo Luz, Recibo Agua, Gasolina)",
-  "concept": "Breve resumen de qué se ha comprado o facturado",
+  "subcategory": "Nombre limpio del comercio, recibo o nómina para agrupar (ej. Nómina, Mercadona, Caprabo, Movistar, Recibo Luz, Recibo Agua, Gasolina)",
+  "concept": "Breve resumen de qué se ha comprado, facturado o abonado",
   "billType": "telecom" si es telefonía/fibra/TV, "energia" si es luz/agua/gas, o "general",
   "provider": "Nombre de la empresa",
   "days": número de días facturados o null,
@@ -2237,13 +2271,23 @@
                 if (!jsonMatch) throw new Error("Respuesta no válida");
                 const parsed = JSON.parse(jsonMatch[0]);
 
+                const isPayrollOrIncome = parsed.type === "income"
+                    || /n[oó]mina|salario|l[ií]quido a percibir/i.test(`${parsed.subcategory || ""} ${parsed.concept || ""} ${parsed.notes || ""}`);
+                if (isPayrollOrIncome) {
+                    setModalType("income");
+                }
+
                 if (parsed.totalAmount !== null && parsed.totalAmount !== undefined && !isNaN(Number(parsed.totalAmount))) {
                     document.getElementById("tx-amount").value = Number(parsed.totalAmount).toFixed(2).replace(".", ",");
                 }
                 const normDate = normalizeSpanishDate(parsed.date);
                 if (normDate) {
                     document.getElementById("tx-date").value = normDate;
-                    if (state.editingType === "income") updateIncomeBudgetUI(!document.getElementById("tx-id").value);
+                }
+                if (isPayrollOrIncome) {
+                    updateIncomeBudgetUI(true);
+                } else if (state.editingType === "income") {
+                    updateIncomeBudgetUI(!document.getElementById("tx-id").value);
                 }
                 if (parsed.category && CATEGORIES[parsed.category]) {
                     document.getElementById("tx-category").value = parsed.category;
@@ -2272,12 +2316,12 @@
 
                 document.getElementById("tx-invoice-details").open = true;
                 renderSubcategoryChips(document.getElementById("tx-category").value, document.getElementById("tx-subcategory").value);
-                toast(`Leído: ${parsed.subcategory || "Factura"}${normDate ? ` (${normDate})` : ""}`);
+                toast(`Leído: ${parsed.subcategory || "Documento"}${normDate ? ` (${normDate})` : ""}`);
             } catch (err) {
                 if (err.message === "NO_API_KEY") {
                     toast("Configura tu API Key de Gemini en Ajustes para leer facturas con IA");
                 } else {
-                    toast("No se pudo leer la factura. Revisa tu conexión o API Key");
+                    toast("No se pudo leer el documento. Revisa tu conexión o API Key");
                 }
             } finally {
                 btn.disabled = false;
@@ -2296,8 +2340,8 @@
             box.classList.remove("hidden");
             content.innerHTML = `<p class="theme-subtext">Comparando recibos, tarifas y tickets...</p>`;
 
-            const currExp = getMonthTx(state.compareCurrent).filter(t => t.type === "expense" && !t.pending);
-            const baseExp = getMonthTx(state.compareBase).filter(t => t.type === "expense" && !t.pending);
+            const currExp = getMonthBudgetTx(state.compareCurrent).filter(t => t.type === "expense" && !t.pending);
+            const baseExp = getMonthBudgetTx(state.compareBase).filter(t => t.type === "expense" && !t.pending);
 
             const summarize = (list) => list.map(t => ({
                 subcategoria: getSubcategoryName(t),
@@ -2318,7 +2362,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 const clean = reply.replace(/```html|```/g, "").trim();
                 content.innerHTML = clean;
             } catch (err) {
-                // Respaldo analítico local si no hay API Key configurada
                 const totalC = currExp.reduce((s, t) => s + Number(t.amount || 0), 0);
                 const totalB = baseExp.reduce((s, t) => s + Number(t.amount || 0), 0);
                 const diff = totalC - totalB;
@@ -2355,7 +2398,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
 
         // ---------------- EVENTOS DE INTERFAZ ----------------
         function bindEvents() {
-            // Cambio rápido de tema en cabecera
             document.getElementById("btn-theme-cycle").addEventListener("click", () => {
                 const curr = safeGet(KEY_THEME, "system");
                 const next = curr === "system" ? "dark" : curr === "dark" ? "light" : "system";
@@ -2367,7 +2409,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 document.getElementById(`theme-opt-${mode}`).addEventListener("click", () => applyTheme(mode));
             });
 
-            // Navegación de meses
             document.getElementById("btn-prev-month").addEventListener("click", () => {
                 state.selectedMonth = shiftMonth(state.selectedMonth, -1);
                 renderAll();
@@ -2377,12 +2418,10 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 renderAll();
             });
 
-            // Filtro de cuentas
             ["all", "comun", "personal"].forEach(acc => {
                 document.getElementById(`acc-filter-${acc}`).addEventListener("click", () => setAccountFilter(acc));
             });
 
-            // Navegación inferior y botones rápidos
             document.querySelectorAll("[data-tab]").forEach(btn => {
                 btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
             });
@@ -2400,7 +2439,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 renderMovementsList(getMonthTx(state.selectedMonth));
             });
 
-            // Toggle ejemplo / de cero
             const handleResetOrDemo = () => {
                 if (state.isDemo) {
                     state.transactions = [];
@@ -2419,7 +2457,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
             document.getElementById("btn-reset-demo").addEventListener("click", handleResetOrDemo);
             document.getElementById("btn-banner-clear").addEventListener("click", handleResetOrDemo);
 
-            // Filtros en Movimientos
             document.getElementById("filter-search").addEventListener("input", () => renderMovementsList(getMonthTx(state.selectedMonth)));
             document.getElementById("filter-category").addEventListener("change", () => renderMovementsList(getMonthTx(state.selectedMonth)));
             document.getElementById("filter-type").addEventListener("change", () => renderMovementsList(getMonthTx(state.selectedMonth)));
@@ -2428,7 +2465,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 renderMovementsList(getMonthTx(state.selectedMonth));
             });
 
-            // Copiar del mes anterior sin importe
             document.getElementById("btn-copy-prev-pending").addEventListener("click", () => {
                 const prevYm = shiftMonth(state.selectedMonth, -1);
                 const prevItems = getMonthTx(prevYm).filter(t => t.type === "expense");
@@ -2462,7 +2498,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 toast(`Copiados ${added} recibos pendientes de importe`);
             });
 
-            // Modal Movimiento
             document.getElementById("btn-close-tx").addEventListener("click", () => document.getElementById("modal-tx").classList.add("hidden"));
             document.getElementById("modal-tx-backdrop").addEventListener("click", () => document.getElementById("modal-tx").classList.add("hidden"));
             document.getElementById("type-btn-expense").addEventListener("click", () => setModalType("expense"));
@@ -2497,7 +2532,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 renderSubcategoryChips(document.getElementById("tx-category").value, e.target.value);
             });
 
-            // Adjuntos y lectura IA
             document.getElementById("btn-pick-file").addEventListener("click", () => document.getElementById("tx-file-input").click());
             document.getElementById("btn-pick-camera").addEventListener("click", () => document.getElementById("tx-camera-input").click());
             document.getElementById("tx-file-input").addEventListener("change", (e) => handlePickedFile(e.target.files[0]));
@@ -2509,7 +2543,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
             });
             document.getElementById("btn-ai-scan").addEventListener("click", scanInvoiceWithAI);
 
-            // Eliminar desde modal editar
             document.getElementById("btn-delete-tx").addEventListener("click", () => {
                 const id = document.getElementById("tx-id").value;
                 if (!id) return;
@@ -2524,7 +2557,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 });
             });
 
-            // Guardar movimiento
             document.getElementById("tx-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const existingId = document.getElementById("tx-id").value;
@@ -2617,7 +2649,7 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 }
 
                 state.isDemo = false;
-                state.selectedMonth = budgetMonth || dateMonth;
+                state.selectedMonth = dateMonth;
                 state.expandedGroups[`${state.editingType}::${categoryVal}::${normalizeGroupKey(subVal)}`] = true;
                 saveState();
                 document.getElementById("modal-tx").classList.add("hidden");
@@ -2626,7 +2658,7 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 if (isPending) {
                     toast(`Guardado en ${subVal} (pendiente de €)`);
                 } else if (state.editingType === "income" && budgetMonth && budgetMonth !== dateMonth) {
-                    toast(`Ingreso asignado al presupuesto de ${formatMonthLabel(budgetMonth)}`);
+                    toast(`Guardado en ${formatMonthLabel(dateMonth)} y sumado a ${formatMonthLabel(budgetMonth)}`);
                 } else if (!existingId && state.editingType === "expense") {
                     const subTotal = getMonthTx(state.selectedMonth)
                         .filter(t => t.type === "expense" && !t.pending && normalizeGroupKey(getSubcategoryName(t)) === normalizeGroupKey(subVal))
@@ -2637,7 +2669,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 }
             });
 
-            // Modal importe rápido (+ Poner €)
             document.getElementById("btn-close-quick-amt").addEventListener("click", () => document.getElementById("modal-quick-amt").classList.add("hidden"));
             document.getElementById("quick-amt-backdrop").addEventListener("click", () => document.getElementById("modal-quick-amt").classList.add("hidden"));
             document.getElementById("quick-amt-form").addEventListener("submit", (e) => {
@@ -2659,13 +2690,11 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 document.getElementById("modal-quick-amt").classList.add("hidden");
             });
 
-            // Visor y confirmación
             document.getElementById("btn-close-viewer").addEventListener("click", () => document.getElementById("modal-viewer").classList.add("hidden"));
             document.getElementById("viewer-backdrop").addEventListener("click", () => document.getElementById("modal-viewer").classList.add("hidden"));
             document.getElementById("btn-confirm-cancel").addEventListener("click", () => document.getElementById("modal-confirm").classList.add("hidden"));
             document.getElementById("confirm-backdrop").addEventListener("click", () => document.getElementById("modal-confirm").classList.add("hidden"));
 
-            // Comparador
             document.getElementById("comp-curr-select").addEventListener("change", (e) => {
                 state.compareCurrent = e.target.value;
                 renderCompareView();
@@ -2676,7 +2705,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
             });
             document.getElementById("btn-ai-explain").addEventListener("click", explainCompareWithAI);
 
-            // Ajustes: API Key Gemini
             document.getElementById("btn-save-api").addEventListener("click", () => {
                 const v = (document.getElementById("gemini-api-input").value || "").trim();
                 if (!v) {
@@ -2694,7 +2722,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 toast("API Key borrada");
             });
 
-            // Instalación PWA
             window.addEventListener("beforeinstallprompt", (e) => {
                 e.preventDefault();
                 state.deferredPrompt = e;
@@ -2713,7 +2740,6 @@ Datos ${formatMonthLabel(state.compareBase)}: ${JSON.stringify(summarize(baseExp
                 document.getElementById("modal-install").classList.add("hidden");
             });
 
-            // Exportar / Importar / Borrar todo
             document.getElementById("btn-export-csv").addEventListener("click", () => {
                 const rows = [["Fecha", "Mes_Presupuesto", "Cuenta", "Tipo", "Categoria", "Subcategoria", "Detalle", "Importe_EUR", "Estado"]];
                 state.transactions.forEach(t => {
